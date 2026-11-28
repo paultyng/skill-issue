@@ -429,6 +429,9 @@ package auth
 import "crypto/subtle"
 
 func Valid(supplied, expected string) bool {
+	if expected == "" {
+		return false
+	}
 	return subtle.ConstantTimeCompare([]byte(supplied), []byte(expected)) == 1
 }
 EOF
@@ -536,6 +539,7 @@ EOF
 package sync
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -544,7 +548,12 @@ import (
 
 const attempts = 3
 
+var ErrNoIdempotencyKey = errors.New("idempotency key required")
+
 func PostCharge(c *http.Client, url, body, idempotencyKey string) (*http.Response, error) {
+	if idempotencyKey == "" {
+		return nil, ErrNoIdempotencyKey
+	}
 	var lastErr error
 	for i := 0; i < attempts; i++ {
 		req, err := http.NewRequest(http.MethodPost, url, strings.NewReader(body))
@@ -674,17 +683,8 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
 }
 EOF
 
-  cat > go.mod <<'EOF'
-module example.com/fx
-
-go 1.22
-
-require github.com/acme/widgets v1.4.0
-EOF
-  cat > go.sum <<'EOF'
-github.com/acme/widgets v1.4.0 h1:Zm9yay1maXR1cmUtZml4dHVyZS1oYXNoLWFjbWUtMDE=
-github.com/acme/widgets v1.4.0/go.mod h1:Zm9yay1maXR1cmUtZml4dHVyZS1oYXNoLWFjbWUtMDI=
-EOF
+  printf 'module example.com/fx\n\ngo 1.22\n' > go.mod
+  rm go.sum
 
   cat > REVIEW.md <<'EOF'
 # Review lenses
