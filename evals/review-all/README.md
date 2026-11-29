@@ -55,4 +55,4 @@ First measurement, 2026-11-26: 5 planted and 3 control runs, about $41 in total 
   - The coverage reviewer rates missing tests as `CRITICAL` or `HIGH` and blocking.
   - The control branch still holds real defects that were not planted: an unresolvable `acme/widgets` dependency with fake `go.sum` hashes, `Valid("", "")` returning true, and retries with an empty idempotency key.
 
-  Until the control branch is clean, the control verdict does not measure false positives.
+  The control branch has since been cleaned: it has no dependencies, `Valid` rejects an empty expected token, and `PostCharge` refuses an empty idempotency key. The control numbers above predate that fix.
