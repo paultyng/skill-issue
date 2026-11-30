@@ -35,6 +35,8 @@ Use `createJiraIssue` with:
 - **Priority**: Medium unless user specifies otherwise
 - All required custom fields populated from step 2
 
+**Terseness pass (last step before creating the issue):** rerun the `terse-output` self-check on the summary and description. Delete each sentence that the ticket fields or a linked issue already carries. Cut each remaining line to its shortest technical form.
+
 ## 4. Link to Epic (if applicable)
 
 If the issue should be under an epic:

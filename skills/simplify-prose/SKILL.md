@@ -1,6 +1,6 @@
 ---
 name: simplify-prose
-description: Use when writing or rewriting reader-facing technical text — documentation, READMEs, runbooks, procedures, error messages, release notes, incident reports, API guides, agent/system prompts — or when asked to "de-slop", "make this readable", "simplify this doc", "write for non-native readers", "apply STE", "Simplified Technical English", or "ASD-STE100", or to prepare text for translation. Also use to CHECK such text for clarity violations. Do NOT use for chat replies, PR/review comments, or commit messages (that is terse-output), nor for marketing, brand, or personal-voice writing (that is match-voice) — this skill deletes persuasion by design.
+description: Use when writing or rewriting reader-facing technical text — documentation, READMEs, runbooks, procedures, error messages, release notes, incident reports, API guides, agent/system prompts — or when asked to "de-slop", "make this readable", "simplify this doc", "write for non-native readers", "apply STE", "Simplified Technical English", or "ASD-STE100", or to prepare text for translation. Also use to CHECK such text for clarity violations. Do NOT use for chat replies, PR/review comments, commit messages, PR descriptions, tickets, or changelog entries (that is terse-output), nor for marketing, brand, or personal-voice writing (that is match-voice) — this skill deletes persuasion by design.
 ---
 
 # Simplify Prose
@@ -13,8 +13,8 @@ Write for that tired reader. Each sentence must survive one read.
 
 Scope-split with the `terse-output` rule:
 
-- **This skill** owns reader-facing technical text (docs, READMEs, runbooks, error messages, release notes, incident reports, agent/system prompts). Keep **complete grammar** — articles, "that", no telegraph style, no contractions — for non-native readers.
-- **`terse-output`** owns chat replies, PR/review comments, commit messages, where aggressive word-dropping is right.
+- **This skill** owns reader-facing technical text (READMEs, runbooks, procedures, error messages, release notes, incident reports, agent/system prompts). Keep **complete grammar** — articles, "that", no telegraph style, no contractions — for non-native readers.
+- **`terse-output`** owns chat replies, PR/review comments, commit messages, PR descriptions, tickets, changelog entries, ADR and Notion drafts, and code comments, where aggressive word-dropping is right.
 - **`match-voice`** owns marketing, brand, and personal-voice writing. Do not apply this skill there; STE deletes persuasion by design (see Limit).
 
 The modal ladder, slop substitutions, and condition-before-command are shared with `terse-output`. The completeness rules (keep articles, keep "that", no contractions) are this skill's alone.

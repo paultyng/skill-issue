@@ -60,6 +60,8 @@ Formatting rules:
 - Bullet points, not prose paragraphs.
 - If there are criteria or requirements, use a comparison table rather than repeating them per option.
 
+**Terseness pass (last step before creating the page):** rerun the `terse-output` self-check on the draft. Delete each sentence that repeats another section or a linked source. Cut each remaining line to its shortest technical form.
+
 ## 4. Follow-up
 
 Common follow-up actions (do only if asked):
