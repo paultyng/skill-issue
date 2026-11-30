@@ -36,6 +36,15 @@
             "command": "echo 'Detect the current git branch and run /set-session-context to set session name and color.'"
           }
         ]
+      },
+      {
+        "matcher": "compact|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/scripts/standing-constraints.sh"
+          }
+        ]
       }
     ],
     "PreToolUse": [
