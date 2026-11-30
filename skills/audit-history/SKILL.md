@@ -24,10 +24,18 @@ Cursor agent transcripts live under `~/.cursor/projects/*/agent-transcripts/`.
 
 #### Claude Code
 
-Claude Code session transcripts live under `~/.claude/projects/*/sessions/`. Project directory names are URL-encoded absolute paths (e.g. `%2FUsers%2Fpaul%2Fsrc%2Fmyproject`).
+Claude Code session transcripts live at `~/.claude/projects/<project>/<session-uuid>.jsonl`. The project directory name is the absolute path with `/` and `.` replaced by `-`, so it starts with `-` (glob with `./*`, not `*`). Subagent transcripts live one level deeper. Skip them.
 
-1. List all project directories under `~/.claude/projects/`
-2. For each, list `.jsonl` files in `sessions/`
+Most transcripts are automated single-prompt runs (headless `claude -p`, SDK callers, tools that generate prompts). The `entrypoint` field does not separate them from interactive sessions. Filter on content instead: keep sessions with 2 or more non-meta human text turns.
+
+Run the bundled script. It filters, pre-extracts each session's human turns, tool-use counts, and tool errors to a small text file, splits oversized extracts, and bin-packs them:
+
+```sh
+~/.claude/skills/audit-history/scripts/extract-sessions.sh <scratch-dir> [days=30] [batch-bytes=100000]
+# -> <scratch-dir>/ex/*.txt, <scratch-dir>/batches.tsv (bin<TAB>path), and a scanned/interactive count
+```
+
+Raw transcripts run to gigabytes. The extracts are about 1MB for a month. Never dispatch raw `.jsonl` files to subagents.
 
 ### Memory
 
@@ -73,16 +81,11 @@ Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
 
 ### Transcript Subagents
 
-Split transcripts into batches of ~25-30 for parallel processing.
+Go wide. Launch one subagent per bin in `batches.tsv`, all in a single message. Do not cap the count. Ten bins means ten extractors.
 
-1. Launch up to 4 parallel subagents, one per batch
-2. Each subagent receives a file list and the extraction schema below
-3. Use `model: haiku` per `subagent-model-routing` — schema-driven extraction with bounded output; no synthesis required
-4. Use `jq` for JSONL extraction instead of reading raw content or using Python:
-   - User messages: `jq -c 'select(.role == "human" or .role == "user") | .content' < file.jsonl`
-   - Tool use: `jq -c 'select(.type == "tool_use") | {tool: .name}' < file.jsonl`
-   - Message counts: `jq -c '.role' < file.jsonl | sort | uniq -c`
-   - Truncate large fields: pipe through `jq '.content |= (tostring | .[0:500])'`
+1. Each subagent receives its bin's extract paths and the extraction schema below. A chunk file (`<uuid>.part-*`) is one slice of a split session. Merge chunk results by UUID in Phase 3.
+2. Use `model: haiku` per `subagent-model-routing`: schema-driven extraction with bounded output, no synthesis.
+3. Cursor transcripts are not covered by the script. Pre-extract them with `jq` the same way before binning.
 
 #### Transcript Extraction Schema
 
@@ -108,11 +111,9 @@ Return per transcript:
   Tools: [list]
 ```
 
-### Memory Subagent (two-stage)
+### Memory Subagent (structural checks)
 
-The memory analysis uses a two-stage pipeline per `subagent-model-routing`:
-
-**Stage 1 — Structural checks (Haiku):** Launch **1 subagent** (`model: haiku`) to perform mechanical checks across all memory files. Haiku's output becomes inline context for Stage 2.
+Launch **1 subagent** (`model: haiku`) in the same message as the transcript extractors. It performs the mechanical checks below across all memory files. Cross-project reasoning belongs to the Phase 3 aggregator, not to this stage.
 
 Structural checks:
 
@@ -127,14 +128,7 @@ Content staleness checks:
 - Compare memory content against global rules in `~/.claude/rules/` -- flag if a memory substantially duplicates a global rule
 - Check project activity: if no session files modified in last 30 days, flag as inactive
 
-Stage 1 returns the full Memory Extraction Schema output (see below), prefixed with `Status: ...`.
-
-**Stage 2 — Cross-project synthesis (Sonnet):** Launch **1 subagent** (`model: sonnet`) with the Stage 1 structured output pasted inline. This stage handles reasoning that requires comparing across projects.
-
-Cross-project checks:
-
-- Overlapping memories across projects (candidates for global rule promotion)
-- Contradicting memories across projects (may be intentional project-specific overrides -- flag for review, don't auto-classify as errors)
+It returns the full Memory Extraction Schema output (see below), prefixed with `Status: ...`.
 
 #### Memory Extraction Schema
 
@@ -154,7 +148,9 @@ For each memory file, extract:
 
 ## Phase 3 -- Aggregate and Rank
 
-After all subagents complete:
+After all subagents complete, launch **1 aggregator subagent** (`model: fable`) for Phases 3 and 4 and the Phase 5 dry run. Cross-batch synthesis and ranking is open-ended judgment, the Fable row of `subagent-model-routing`. Paste inline: every extractor return, the memory subagent return, and the names and one-line descriptions of existing skills and rules (step 4). The parent does not aggregate or rank itself.
+
+The aggregator does the following:
 
 1. Merge transcript findings from all batches
 2. Group friction patterns across sessions -- count how many sessions each pattern appears in
@@ -169,6 +165,9 @@ After all subagents complete:
    - If a friction pattern matches an existing memory's guidance but kept recurring → "memory exists but not effective"
    - If repeated friction has no corresponding memory → "missing memory"
 8. Rank memory issues by severity: structural > content-stale > project-inactive
+9. Compare memories across projects:
+   - Overlapping memories (candidates for global rule promotion)
+   - Contradicting memories (may be intentional project overrides; flag for review, do not classify as errors)
 
 ## Phase 4 -- Synthesize Recommendations
 
@@ -240,6 +239,8 @@ Proposed content:
 ## Phase 5 -- Memory Cleanup Plan
 
 Always runs after Phase 4. Produces a **dry-run report only** -- does not execute anything.
+
+Frequently missed: aggregator and extractor labels are claims. Before the parent lists a memory as a safe removal, it MUST read the memory file and confirm the content is fully covered elsewhere or obsolete. A memory that records a current decision is never a safe removal.
 
 Categorize proposed actions by risk:
 

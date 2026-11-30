@@ -37,7 +37,7 @@ When the work has two phases (extract structured data from raw input, then inter
 
 Examples:
 - `ci-debug-loop` log analysis: Haiku extracts the first failing line and nearby context; Sonnet interprets the cause.
-- `audit-history` memory analysis: Haiku does structural checks (file exists, in MEMORY.md, duplicates a rule); Sonnet synthesizes cross-project patterns.
+- `audit-history`: Haiku extracts per-session friction and checks memory structure; one Fable subagent aggregates and ranks across all batches (open-ended judgment, so Fable rather than Sonnet).
 
 ## Anti-patterns
 
