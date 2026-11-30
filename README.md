@@ -114,6 +114,7 @@ Rules load automatically every session (or on file-path match) and shape agent b
 | [reduce-output-scope](rules/reduce-output-scope.md) | Include only what was asked for in output, plans, and recommendations. |
 | [research-tools](rules/research-tools.md) | Pick the right tool: Sourcegraph, web search, or Notion. |
 | [session-context](rules/session-context.md) | Auto-invoke `/set-session-context` on branch switches or hook prompts. |
+| [standing-constraints](rules/standing-constraints.md) | Record durable user decisions in a per-session file. Re-read it before posts, pushes, and PR-body writes. |
 | [taskfile-not-make](rules/taskfile-not-make.md) | Use go-task (`Taskfile.yaml`), not Makefiles. |
 | [terse-output](rules/terse-output.md) | Concise, direct output. No filler. |
 | [testing-philosophy](rules/testing-philosophy.md) | Real code over mocks. Tests may use a real database. |
@@ -140,6 +141,10 @@ A `Stop` hook (`scripts/verify-on-stop.sh`) builds and tests the repo before the
 - If a full run takes longer than 2 minutes, later runs in that repo test only the Go packages with changed files.
 - It does not run again on an unchanged tree, and it reports a given failure only once.
 - To turn it off for a session, set `CLAUDE_VERIFY_ON_STOP=0`.
+
+## Standing constraints
+
+A `SessionStart` hook (`scripts/standing-constraints.sh`) runs after compaction and on resume. It prints `~/.claude/constraints/<session-id>.md` back into context, so user decisions survive compaction. The agent writes that file per the `standing-constraints` rule.
 
 ## Suggested MCP Servers
 
