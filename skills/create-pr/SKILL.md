@@ -39,6 +39,8 @@ Apply `terse-output` to the body: bullets over prose, no filler, no hedge opener
 
 Source the body from `git diff <base>...HEAD` and the full commit messages (`git log <base>..HEAD`, not `--oneline`; commit bodies carry issue references and context).
 
+**Terseness pass (last step before step 5):** rerun the `terse-output` self-check on the body. Delete each sentence that the diff, the commit messages, or a linked issue already carries. Cut each remaining line to its shortest technical form.
+
 **With template**, fill its sections:
 
 - **Template comments are instructions.** Follow every one: word caps, required sections, required disclosures, link syntax. Keep the comments in the body.

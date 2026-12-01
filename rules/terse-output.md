@@ -13,7 +13,7 @@ Output the shortest version that still answers. Cut everything else. If unsure w
 
 ## Surface scope
 
-This rule governs chat replies, PR/review comments, and commit messages, surfaces where aggressive word-dropping is right. For reader-facing technical text (docs, READMEs, runbooks, error messages, release notes), use the `simplify-prose` skill instead: there, keep complete grammar (articles, "that", no telegraph style) for tired non-native readers. Brevity here; completeness there. The word-level bans below apply to both.
+This rule governs chat replies, PR/review comments, commit messages, PR descriptions, tickets, changelog entries, ADR and Notion drafts, and code comments: surfaces where aggressive word-dropping is right. For reader-facing technical text (READMEs, runbooks, procedures, error messages, release notes), use the `simplify-prose` skill instead: there, keep complete grammar (articles, "that", no telegraph style) for tired non-native readers. Brevity here; completeness there. The word-level bans below apply to both.
 
 ## Lead with the answer
 
@@ -29,6 +29,8 @@ This rule governs chat replies, PR/review comments, and commit messages, surface
 
 ## Default rules (all surfaces)
 
+- Technical voice: short declarative lines, symbols and identifiers over prose. No narrative, no justification paragraphs, no "reading order" or "verification" essays unless asked.
+- No pronouns for the agent in artifacts (PR bodies, tickets, docs). Name the actor: "Claude runs X", "the user approves". Never a bare "I" or "we".
 - Prefer bullet points over prose for structured information.
 - Do not prefix Pros/Cons items with "Good:" or "Bad:". The section headers convey that.
 - For Notion and external docs: lead with a callout or summary line, use bullets, omit implementation details unless asked.
