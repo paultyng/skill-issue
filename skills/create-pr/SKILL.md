@@ -88,7 +88,7 @@ gh pr edit --title "<title>" --body-file "$BODY_FILE"             # existing PR
 
 Always pass `--draft` on create per [draft-prs](../../rules/draft-prs.md). Only omit it if the user explicitly asked for a ready PR.
 
-Print the PR URL on both paths (`gh pr view --json url --jq .url` after an edit).
+Print the PR URL on both paths (`gh pr view --json url --jq .url` after an edit). Under it, print the review status line from `~/.claude/scripts/review-status.sh` (`Review: current | stale | none`, matched to the head SHA). Do not run `/review-all` from here.
 
 **Before `gh pr ready`**, rerun step 5 on the current body (`gh pr view --json body --jq .body`). CI template checks often skip drafts, so a failure shows up only after the PR is marked ready.
 
