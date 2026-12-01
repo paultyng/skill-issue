@@ -30,7 +30,7 @@ For **epics and initiatives** especially, org-specific fields are common and mus
 
 Use `createJiraIssue` with:
 - **Summary**: terse, descriptive title
-- **Description**: terse. Bullet points preferred. No boilerplate.
+- **Description**: terse. Bullet points preferred. No boilerplate. MUST NOT carry review findings or local/session-only context (plan files, idea or backlog state, scratch paths, memory). When updating an existing ticket, fetch the live description first; content the user removed stays removed.
 - **Assignee**: current user (use `lookupJiraAccountId` if needed)
 - **Priority**: Medium unless user specifies otherwise
 - All required custom fields populated from step 2
