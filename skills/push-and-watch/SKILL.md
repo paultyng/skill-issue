@@ -53,6 +53,7 @@ Use `gh run watch <run_id> --exit-status` to stream the run status until complet
 After the run completes, report:
 
 - **Status**: passed or failed, with the run URL
+- **Review**: the line from `~/.claude/scripts/review-status.sh` (`Review: current | stale | none`, matched to the pushed head SHA). Informational only; do not run `/review-all` from here.
 - **Jobs**: list each job with its status and duration
 - **Failures**: if any job failed, fetch its logs with `gh run view <run_id> --log-failed` and include the relevant error output (truncated to the last 50 lines per failed job)
 
