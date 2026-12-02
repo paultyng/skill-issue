@@ -11,6 +11,7 @@ Every PR body goes through this skill: new PRs, body updates on existing PRs, an
 
 - Current branch must be pushed to a remote. If `git rev-parse --abbrev-ref --symbolic-full-name @{u}` fails, run `git push -u origin HEAD` first.
 - If `gh pr view --json number,url 2>/dev/null` succeeds, a PR exists: run steps 2–5, then update it with `gh pr edit` in step 6.
+- **Existing PR: the live body is the base.** Fetch it (`gh pr view --json body --jq .body`) before any rewrite, never work from an earlier draft. Frequently missed: a section or line the user removed MUST NOT come back, whether from an old draft or regenerated from the diff. Change only what the user asked for or what the new commits make wrong.
 
 ## 2. Read the repo's PR guidance
 
@@ -38,6 +39,14 @@ If the contributing docs prescribe a title format, use it. Otherwise use [Conven
 Apply `terse-output` to the body: bullets over prose, no filler, no hedge openers. Lead with what changed and why. Where the repo's guidance conflicts with these defaults, the repo wins.
 
 Source the body from `git diff <base>...HEAD` and the full commit messages (`git log <base>..HEAD`, not `--oneline`; commit bodies carry issue references and context).
+
+For a tooling, library, or API change, lead with a consumer-facing usage example (the call, command, or config a user writes). Implementation notes come last.
+
+**MUST NOT appear in the body:**
+
+- review findings or review output (`/review-all`, `.reviews/`, reviewer verdicts). Those go to review comments, only with approval.
+- local or session-only context: plan files, idea or backlog state, scratch paths, memory, agent deliberation.
+- internal context the PR's readers cannot see, such as private links in a public repo.
 
 **Terseness pass (last step before step 5):** rerun the `terse-output` self-check on the body. Delete each sentence that the diff, the commit messages, or a linked issue already carries. Cut each remaining line to its shortest technical form.
 
@@ -69,6 +78,7 @@ Write the body to a file from `mktemp`.
 
 - **Repo check script.** If the template, contributing docs, or `AGENTS.md` name a script that checks PR bodies, or `.github/scripts/` holds one (name contains `pr-body`, `pr-template`, or `validate-pr`), read it first, then run it on the body file. Fix the body and rerun until it passes.
 - **No script.** Confirm that every template heading, marker comment, and checkbox line appears verbatim in the body (`grep -F`), and that each word cap holds (`wc -w`).
+- **Leak check.** `grep -nE '\.plans/|\.reviews/|/tmp/|scratchpad|memory/'` on the body file must print nothing. On an update, `diff` the live body against the new one and confirm that no removed section returned.
 - **Either way**, walk each PR requirement from the contributing docs and the template comments, and confirm the title or body meets it. A passing script covers only what it checks.
 
 ## 6. Confirm, then create or update
