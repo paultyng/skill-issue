@@ -72,6 +72,11 @@ Check for a `REVIEW.md` file at the repository root. If it exists, read it and e
 
 If no `REVIEW.md` exists, proceed without it. All review skills have their own reference checklists.
 
+**Lifecycle.** Read the `Lifecycle:` line from `AGENTS.md`, then `CLAUDE.md` (see the `escalation` rule). Do not stop to ask: if neither has one, use `production` and print `Lifecycle: unknown (treated as production)` in the dispatch table. Pass the value to every step 3 subagent except the Invariant adversary. When it is `greenfield`:
+
+- Skip `review-api-compat` and list it under **Not checked** with the reason `greenfield`.
+- Subagents MUST NOT raise findings that ask for compat shims, deprecation paths, or data migrations. A breaking change is not a finding by itself. Drop any such finding at the step 4 merge, including the adversary's.
+
 **`REVIEW.md` schema extensions used by this skill** (all subsections optional):
 
 ```markdown
