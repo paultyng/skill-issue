@@ -118,6 +118,7 @@ Rules load automatically every session (or on file-path match) and shape agent b
 | [taskfile-not-make](rules/taskfile-not-make.md) | Use go-task (`Taskfile.yaml`), not Makefiles. |
 | [terse-output](rules/terse-output.md) | Concise, direct output. No filler. |
 | [testing-philosophy](rules/testing-philosophy.md) | Real code over mocks. Tests may use a real database. |
+| [walk-open-questions](rules/walk-open-questions.md) | Ask open questions one at a time, each self-contained with a recommendation. |
 
 ## Statusline
 
