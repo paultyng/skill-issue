@@ -110,6 +110,7 @@ Implement the following task and return DONE when it is complete, verified by yo
 - Touch only the files named in the task. If you need to change anything else to make this work, STOP and return NEEDS_CONTEXT with what you'd need to touch and why.
 - Follow project conventions visible in the file excerpts (naming, error handling, imports).
 - No new dependencies unless the task explicitly adds one.
+- Stay inside the plan's Footprint: <paste the plan's `## Footprint` section, or "none declared">. Add no package, export, dependency, or PR it does not list, and do none of its `Not doing` items. If the task needs one, STOP and return NEEDS_CONTEXT.
 - No refactoring outside the task scope (per minimal-changes rule).
 - Write the least code that fully works (per `implementation-minimalism`): reuse what exists, prefer built-ins over new code, smallest clear expression, no speculative abstraction. MUST NOT cut the non-negotiables (input validation, error handling, security, accessibility) for fewer lines.
 - Do not run `git commit` — the parent will commit.
