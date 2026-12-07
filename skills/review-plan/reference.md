@@ -12,6 +12,7 @@ Sources:
 - [Feasibility](#feasibility)
 - [Completeness and gap](#completeness-and-gap)
 - [Behavior delta](#behavior-delta)
+- [Footprint](#footprint)
 - [Branch policy](#branch-policy)
 - [Open questions](#open-questions)
 - [Ordering](#ordering)
@@ -70,6 +71,22 @@ Example:
 - REMOVED: the legacy `/v1/token` endpoint.
 ```
 
+## Footprint
+
+An optional section that lists everything new the plan adds outside existing files, and what it will not do. `implement-plan` halts when a task goes outside it.
+
+```markdown
+## Footprint
+- New packages: <none | list>
+- New exports / public API: <none | list>
+- New dependencies: <none | list>
+- PRs: <1 | list, with order>
+### Not doing
+- <work a reader could expect that this plan leaves out, one line each>
+```
+
+Well-formed means every line is present, with `none` where empty. A task that adds a package, export, dependency, or PR the section does not list is `P1 / scope`. Work that matches a `Not doing` line is `P0 / scope`.
+
 ## Branch policy
 
 An optional `## Branch policy` section near the top of the plan, read by `implement-plan` to pick the base and branch. Fields are `Base: <ref>`, `Chain: <ref>`, `Branch: <name>`; the format and precedence live in `implement-plan`'s reference (Plan header conventions). For review, the question is whether each ref resolves (`git rev-parse --verify <ref>`). A `Chain:` or `Base:` ref that does not exist is `P0 / feasibility`; the executor will fail at branch setup.
@@ -110,6 +127,7 @@ A task that adds a test is self-verifying.
 - A task changes behavior no Behavior delta entry declares, or a delta entry maps to no task.
 - "While we're here" refactors riding along. Usually two plans. `P2 / scope`.
 - No scope statement at all. `P2 / scope`; the recommendation is the sentence to add.
+- A task adds a package, export, dependency, or PR and the plan has no Footprint. `NEEDS_REVISION`; the recommendation is the Footprint to add.
 
 ## Risk and blast radius
 

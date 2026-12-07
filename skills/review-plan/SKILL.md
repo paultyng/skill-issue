@@ -37,9 +37,10 @@ Severity follows consequence, not count. One decision the plan leaves to the imp
 
 ### Sections the executor relies on
 
-`implement-plan` reads two optional plan sections verbatim. When present, they MUST be well-formed:
+`implement-plan` reads three optional plan sections verbatim. When present, they MUST be well-formed:
 
 - `## Behavior delta`: entries tagged `ADDED` / `MODIFIED` / `REMOVED`; every `ADDED` and `MODIFIED` entry has at least one observable `Acceptance:` criterion. Acceptance proves the behavior; task verification proves the mechanism ran. `MODIFIED` / `REMOVED` entries are compatibility signals: trace who depends on the old behavior, and recommend `review-api-compat` when a contract boundary (proto, public API, wire format) moves. Format and example in [reference.md](reference.md#behavior-delta).
+- `## Footprint`: new packages, exports, dependencies, and PRs, plus a `### Not doing` list. Every line present, `none` where empty. A task that adds anything unlisted is `P1 / scope`; a plan that adds any of these with no Footprint is `NEEDS_REVISION`. Format in [reference.md](reference.md#footprint).
 - `## Branch policy`: `Base:` / `Chain:` / `Branch:` refs that resolve. A chain base that does not exist is `P0 / feasibility`.
 
 A boundary-crossing plan (public API or user-visible behavior) with no Behavior delta is `NEEDS_REVISION`; an internal-only plan without one is `P3`.

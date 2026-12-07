@@ -26,7 +26,7 @@ After resolving a path under `.plans/` (steps 2 or 3), call once per run:
 ```
 This is idempotent. Skip for legacy paths (step 4) and for CLAUDE.md overrides.
 
-Read the plan file fully. Capture: total task count, unchecked task count, any **Branch policy** section (see [reference.md → Plan header conventions](reference.md#plan-header-conventions)), and any **Behavior delta** section (its `Acceptance:` criteria are verified at end-of-plan, step 5).
+Read the plan file fully. Capture: total task count, unchecked task count, any **Branch policy** section (see [reference.md → Plan header conventions](reference.md#plan-header-conventions)), any **Behavior delta** section (its `Acceptance:` criteria are verified at end-of-plan, step 5), and any **Footprint** section (it bounds the task loop, step 4).
 
 **Precondition checks** (fail-fast — abort with a clear message if any fails):
 
@@ -165,6 +165,7 @@ Halt the loop and surface to the user when any of:
 - The same error has appeared 3 iterations on the same task (kill criterion).
 - A reviewer P0 finding has not been resolved within 2 retries.
 - The implementer encounters an architectural decision that is not in the plan (per `escalation` rule — never invent).
+- A task's diff adds a package, export, dependency, or PR that the plan's Footprint does not list, or does work its `Not doing` list excludes. Ask before keeping it.
 - A destructive operation appears at execution time (even if review-plan didn't block it — double-check at the moment of action per `defer-external-orchestration`).
 
 Surface: current task number, status line, last subagent return, and the specific decision needed. Do not auto-resume after escalation — wait for the user.
