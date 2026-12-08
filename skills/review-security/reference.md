@@ -5,6 +5,8 @@ Prompt bodies for each security analysis framework. The SKILL.md workflow refere
 ## Contents
 - [STRIDE Threat Model](#stride-threat-model)
 - [OWASP Top 10](#owasp-top-10)
+  - [Post-quantum key exchange](#post-quantum-key-exchange)
+  - [Crypto agility](#crypto-agility)
 - [Automated Security Scanning](#automated-security-scanning)
 
 ## STRIDE Threat Model
@@ -97,6 +99,46 @@ Boundaries past reviews skipped. Check each one is covered before returning.
 - Certificate validation and TLS version requirements
 - Secret and MAC comparisons are constant-time (`crypto/subtle.ConstantTimeCompare`, `hmac.Equal`)
 - Hardcoded IVs, nonces, or salts; `InsecureSkipVerify: true` or equivalent disabled TLS verification
+
+#### Post-quantum key exchange
+
+Severity:
+
+- HIGH: a self-controlled endpoint (server, ingress, LB, or sshd that the project runs) whose explicit group, curve, or kex list omits the hybrid ML-KEM group, or that disables it, on a stack that supports it.
+- HIGH even when the stack version is unknown (no pinned image or runtime): the explicit list keeps the hybrid off after any upgrade.
+- MEDIUM: a client connection to a third party that does not offer the hybrid.
+- Not a finding: a third-party client that offers the hybrid with classical fallback.
+- LOW note: a runtime or library pinned below PQ support; name the upgrade target. A Go `go` directive below 1.24 is HIGH, not a LOW note: it turns the hybrid off on any toolchain.
+- Not a finding: missing ML-DSA or PQ certificates (WebPKI cannot deploy them yet).
+
+Target is the hybrid only: `X25519MLKEM768` (or `SecP256r1MLKEM768`). X25519 alone or pure ML-KEM is not the target. Hybrid TLS needs TLS 1.3; a TLS 1.2 maximum blocks it.
+
+| Stack | Default | How it gets dropped | Fix | Source |
+|---|---|---|---|---|
+| Go | On since 1.24 when `Config.CurvePreferences` is nil | Non-nil `CurvePreferences` without `tls.X25519MLKEM768`; `GODEBUG=tlsmlkem=0`; a main-module `go` directive below 1.24 (defaults `tlsmlkem=0` on any toolchain) | Leave `CurvePreferences` nil, or add `tls.X25519MLKEM768`; remove the GODEBUG; raise the `go` directive to a Go-supported release | https://go.dev/doc/godebug , https://go.dev/doc/devel/release#policy , https://go.dev/doc/go1.24 , https://pkg.go.dev/crypto/tls#Config |
+| OpenSSL 3.5+ | Default groups prefer hybrid PQ KEM groups; default keyshares are `X25519MLKEM768` + `X25519` | An explicit groups list (`Groups`, `-groups`, `SSL_CTX_set1_groups_list`) replaces the default, so one without it drops it | Drop the override, or list `X25519MLKEM768` first | https://openssl-library.org/news/openssl-3.5-notes/ |
+| nginx | `ssl_ecdh_curve auto;` uses the OpenSSL built-in list (hybrid on OpenSSL 3.5+) | `ssl_ecdh_curve` sets the server's curve list, so one without it drops it | `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;` | https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_ecdh_curve |
+| rustls | Available only with the aws-lc-rs provider | Another provider (for example ring) | Use the aws-lc-rs provider | https://docs.rs/crate/rustls/latest/source/src/manual/defaults.rs |
+| Java | On by default from JDK 27 (JEP 527) | `jdk.tls.namedGroups` or `SSLParameters::setNamedGroups` without it; JDK below 27 | Remove the override or add `X25519MLKEM768`; LOW note: upgrade to JDK 27 | https://inside.java/2026/02/17/tls-post-quantum-hybrid-key-exchange/ , https://openjdk.org/jeps/527 |
+| Node | Bundled OpenSSL 3.5.1 since 24.5.0 | Node below 24.5.0; explicit groups override | LOW note: upgrade to Node 24.5.0 or later | https://nodejs.org/en/blog/release/v24.5.0 |
+| Python | Follows the linked OpenSSL (`ssl.OPENSSL_VERSION`) | Linked OpenSSL below 3.5; `SSLContext.set_groups` (3.15+) without it | LOW note: link OpenSSL 3.5+; add the group to `set_groups` | https://docs.python.org/3/library/ssl.html |
+| OpenSSH | `mlkem768x25519-sha256` default since 10.0; `sntrup761x25519-sha512` default since 9.0 | A replacing `KexAlgorithms` list without them; `+`, `-`, `^` prefixes edit the default and keep them | Include `mlkem768x25519-sha256`; LOW note: upgrade below 10.0 | https://www.openssh.org/pq.html , https://www.openssh.org/txt/release-10.0 |
+| AWS ALB | Console default policy is `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`; CLI, CloudFormation, and CDK default is non-PQ `ELBSecurityPolicy-2016-08` | Non-PQ security policy on the listener | Select a `...-PQ-2025-09` policy such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html |
+| GCP LB | On by default since October 2026 for client-to-LB connections | SSL policy `post-quantum-key-exchange` set to `DEFERRED` (off until October 2027) | Remove `DEFERRED` | https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls |
+| Azure Front Door | `Standard` key exchange policy includes `X25519MLKEM768` | A `Custom` policy without either hybrid group (`Enhanced` drops `X25519MLKEM768` but keeps `SecP256r1MLKEM768`) | Use `Standard` or `Enhanced`, or add a hybrid group to `Custom` | https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy |
+
+Specs: [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final); hybrid TLS 1.3 key exchange is [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024) (formerly draft-ietf-tls-ecdhe-mlkem).
+
+#### Crypto agility
+
+Assume key and algorithm rotation is near-term, not hypothetical. A missing header, envelope, or single selection point is not a YAGNI call.
+
+- HIGH: persisted ciphertext, signatures, or tokens without a leading header (format version, algorithm ID, key ID). Metadata goes first so a reader dispatches before it parses, and old and new records coexist during a migration. A trailing or side-column algorithm marker is also a finding.
+- HIGH: records encrypted directly under a long-lived master key (for example a KMS `Encrypt` call per record). Use envelope encryption: per-record data keys wrapped by a key-encryption key, so a KEK rotation re-wraps keys, not data.
+- MEDIUM: the algorithm hard-coded at more than one call site (for example `aes.NewCipher` in several handlers). Select it in one place: config or one wrapper package.
+- Long-lived data prefers larger symmetric margins: AES-256-GCM, SHA-384.
+
+Sources: [NIST CSWP 39](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final), [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final), [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final).
 
 ### A05 — Injection
 
