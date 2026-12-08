@@ -115,7 +115,7 @@ Target is the hybrid only: `X25519MLKEM768` (or `SecP256r1MLKEM768`). X25519 alo
 
 | Stack | Default | How it gets dropped | Fix | Source |
 |---|---|---|---|---|
-| Go | On since 1.24 when `Config.CurvePreferences` is nil | Non-nil `CurvePreferences` without `tls.X25519MLKEM768`; `GODEBUG=tlsmlkem=0` | Leave `CurvePreferences` nil, or add `tls.X25519MLKEM768`; remove the GODEBUG | https://go.dev/doc/go1.24 , https://pkg.go.dev/crypto/tls#Config |
+| Go | On since 1.24 when `Config.CurvePreferences` is nil | Non-nil `CurvePreferences` without `tls.X25519MLKEM768`; `GODEBUG=tlsmlkem=0`; a main-module `go` directive below 1.24 (defaults `tlsmlkem=0` on any toolchain) | Leave `CurvePreferences` nil, or add `tls.X25519MLKEM768`; remove the GODEBUG; raise the `go` directive to a Go-supported release | https://go.dev/doc/godebug , https://go.dev/doc/devel/release#policy , https://go.dev/doc/go1.24 , https://pkg.go.dev/crypto/tls#Config |
 | OpenSSL 3.5+ | Default groups prefer hybrid PQ KEM groups; default keyshares are `X25519MLKEM768` + `X25519` | An explicit groups list (`Groups`, `-groups`, `SSL_CTX_set1_groups_list`) replaces the default, so one without it drops it | Drop the override, or list `X25519MLKEM768` first | https://openssl-library.org/news/openssl-3.5-notes/ |
 | nginx | `ssl_ecdh_curve auto;` uses the OpenSSL built-in list (hybrid on OpenSSL 3.5+) | `ssl_ecdh_curve` sets the server's curve list, so one without it drops it | `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;` | https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_ecdh_curve |
 | rustls | Available only with the aws-lc-rs provider | Another provider (for example ring) | Use the aws-lc-rs provider | https://docs.rs/crate/rustls/latest/source/src/manual/defaults.rs |
