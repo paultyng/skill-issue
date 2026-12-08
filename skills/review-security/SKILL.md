@@ -30,12 +30,12 @@ Produce a brief architecture summary covering:
 ### 3. Launch investigation subagents in parallel
 
 Determine which subagents are applicable based on the scoped files:
-- **STRIDE Threat Model**: applicable if code files (`.go`, `.rs`, `.ts`, `.tsx`, `.js`, `.jsx`, `.swift`, `.kt`, `.kts`, `.py`, `.rb`) or infrastructure files (Dockerfiles, k8s manifests, Terraform, CI configs) exist in scope
+- **STRIDE Threat Model**: applicable if code files (`.go`, `.rs`, `.ts`, `.tsx`, `.js`, `.jsx`, `.swift`, `.kt`, `.kts`, `.py`, `.rb`) or infrastructure files (Dockerfiles, k8s manifests, Terraform, CI configs, TLS and SSH server configs such as `nginx.conf`, `haproxy.cfg`, `sshd_config`, `ssh_config`) exist in scope
 - **OWASP Top 10 Analysis**: applicable if code files or infrastructure files exist in scope
 - **Security Static Analysis**: applicable if `.go` files exist in scope
 - **Dependency Evaluation**: applicable if a dependency manifest (`go.mod`, `package.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `Gemfile`, `mix.exs`, `composer.json`) changed in scope. Diff the manifest for added/bumped dependencies and invoke `evaluate-dependency` in **review mode** per dependency — this covers license, maintenance, tenure, and capability surface that `govulncheck` (a CVE scan of called functions) does not. Dedupe the vuln portion against `govulncheck` output in step 4.
 
-If only non-code files (e.g. `.md`, images) are in scope, skip all subagents and report that no security-relevant code was found.
+If only non-code files (e.g. `.md`, images) are in scope, and no TLS or SSH server config is among them, skip all subagents and report that no security-relevant code was found.
 
 Launch applicable investigation subagents concurrently using the Task tool. Each receives the system overview and list of in-scope files as context.
 
@@ -50,8 +50,9 @@ The subagent returns the **per-category findings** template with S/T/R/I/D/E pre
 **Subagent B — OWASP Top 10 Analysis** (`subagent_type="generalPurpose"`, `model: opus` per `subagent-model-routing` — always on; threat modeling requires design-level reasoning, requires code or infra files)
 
 Prompt the subagent to:
-- Read all in-scope source files.
+- Read all in-scope source and config files.
 - Analyze against all 10 OWASP categories A01–A10 (see [reference.md](reference.md)).
+- Under A04, apply [Post-quantum key exchange](reference.md#post-quantum-key-exchange) and [Crypto agility](reference.md#crypto-agility). HIGH when a self-controlled endpoint omits or disables the hybrid; MEDIUM when a third-party connection does not offer it; agility severities per the reference.
 - For each finding, search nearby code and project documentation for existing TODOs or notes.
 - Return findings using the **per-category findings** template with A01–A10 prefixes.
 - Every finding must include specific file paths, line numbers or function names, a severity rating, and tracking status.
