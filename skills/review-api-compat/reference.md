@@ -24,6 +24,8 @@ Reference sources:
 - **policy-breaking**: violates a declared compatibility policy (e.g. buf `WIRE_JSON` policy when only `WIRE` would have passed). The wire change might be safe in some channels but not the one the project promises to support.
 - **non-breaking**: additive in both wire and semantic terms. Safe to merge.
 
+Persisted formats: adding a version, algorithm, or key ID header to stored ciphertext, signatures, or tokens is wire-breaking for readers of old records, unless the reader dispatches on the header and still reads the old layout.
+
 ## Protobuf change matrix
 
 Per [protobuf docs](https://protobuf.dev/programming-guides/proto3/#updating) and [buf breaking rules](https://buf.build/docs/breaking/rules):

@@ -135,7 +135,7 @@ Reference sources:
 
 ## Gateway (north-south)
 
-This section covers traffic *entering* the cluster: edge termination, TLS, authn/authz at the boundary, and routing to backends. Envoy used as an edge proxy belongs here, **not** in the service mesh section.
+This section covers traffic *entering* the cluster: edge termination, TLS, authn/authz at the boundary, and routing to backends. Envoy used as an edge proxy belongs here, **not** in the service mesh section. TLS key exchange groups, including post-quantum hybrids, are reviewed by `review-security` (A04, Post-quantum key exchange).
 
 **Detection signals:**
 - Envoy bootstrap files (`envoy.yaml`, `bootstrap.yaml`, files with `static_resources:` + `listeners:`) → standalone Envoy gateway
