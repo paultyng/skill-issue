@@ -6,6 +6,7 @@ Prompt bodies for each security analysis framework. The SKILL.md workflow refere
 - [STRIDE Threat Model](#stride-threat-model)
 - [OWASP Top 10](#owasp-top-10)
   - [Post-quantum key exchange](#post-quantum-key-exchange)
+  - [Crypto agility](#crypto-agility)
 - [Automated Security Scanning](#automated-security-scanning)
 
 ## STRIDE Threat Model
@@ -127,6 +128,17 @@ Target is the hybrid only: `X25519MLKEM768` (or `SecP256r1MLKEM768`). X25519 alo
 | Azure Front Door | `Standard` key exchange policy includes `X25519MLKEM768` | `Enhanced` policy, or a `Custom` policy without it | Use `Standard`, or add `X25519MLKEM768` to `Custom` | https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy |
 
 Specs: [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final); hybrid TLS 1.3 key exchange is [RFC 10024](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/) (formerly draft-ietf-tls-ecdhe-mlkem).
+
+#### Crypto agility
+
+Assume key and algorithm rotation is near-term, not hypothetical. A missing header, envelope, or single selection point is not a YAGNI call.
+
+- HIGH: persisted ciphertext, signatures, or tokens without a leading header (format version, algorithm ID, key ID). Metadata goes first so a reader dispatches before it parses, and old and new records coexist during a migration. A trailing or side-column algorithm marker is also a finding.
+- HIGH: records encrypted directly under a long-lived master key (for example a KMS `Encrypt` call per record). Use envelope encryption: per-record data keys wrapped by a key-encryption key, so a KEK rotation re-wraps keys, not data.
+- MEDIUM: the algorithm hard-coded at more than one call site (for example `aes.NewCipher` in several handlers). Select it in one place: config or one wrapper package.
+- Long-lived data prefers larger symmetric margins: AES-256-GCM, SHA-384.
+
+Sources: [NIST CSWP 39](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final), [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final), [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final).
 
 ### A05 — Injection
 
