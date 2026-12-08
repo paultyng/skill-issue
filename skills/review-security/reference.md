@@ -108,7 +108,7 @@ Severity:
 - HIGH even when the stack version is unknown (no pinned image or runtime): the explicit list keeps the hybrid off after any upgrade.
 - MEDIUM: a client connection to a third party that does not offer the hybrid.
 - Not a finding: a third-party client that offers the hybrid with classical fallback.
-- LOW note: a runtime or library pinned below PQ support; name the upgrade target.
+- LOW note: a runtime or library pinned below PQ support; name the upgrade target. A Go `go` directive below 1.24 is HIGH, not a LOW note: it turns the hybrid off on any toolchain.
 - Not a finding: missing ML-DSA or PQ certificates (WebPKI cannot deploy them yet).
 
 Target is the hybrid only: `X25519MLKEM768` (or `SecP256r1MLKEM768`). X25519 alone or pure ML-KEM is not the target. Hybrid TLS needs TLS 1.3; a TLS 1.2 maximum blocks it.
@@ -125,9 +125,9 @@ Target is the hybrid only: `X25519MLKEM768` (or `SecP256r1MLKEM768`). X25519 alo
 | OpenSSH | `mlkem768x25519-sha256` default since 10.0; `sntrup761x25519-sha512` default since 9.0 | A replacing `KexAlgorithms` list without them; `+`, `-`, `^` prefixes edit the default and keep them | Include `mlkem768x25519-sha256`; LOW note: upgrade below 10.0 | https://www.openssh.org/pq.html , https://www.openssh.org/txt/release-10.0 |
 | AWS ALB | Console default policy is `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`; CLI, CloudFormation, and CDK default is non-PQ `ELBSecurityPolicy-2016-08` | Non-PQ security policy on the listener | Select a `...-PQ-2025-09` policy such as `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html |
 | GCP LB | On by default since October 2026 for client-to-LB connections | SSL policy `post-quantum-key-exchange` set to `DEFERRED` (off until October 2027) | Remove `DEFERRED` | https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls |
-| Azure Front Door | `Standard` key exchange policy includes `X25519MLKEM768` | `Enhanced` policy, or a `Custom` policy without it | Use `Standard`, or add `X25519MLKEM768` to `Custom` | https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy |
+| Azure Front Door | `Standard` key exchange policy includes `X25519MLKEM768` | A `Custom` policy without either hybrid group (`Enhanced` drops `X25519MLKEM768` but keeps `SecP256r1MLKEM768`) | Use `Standard` or `Enhanced`, or add a hybrid group to `Custom` | https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy |
 
-Specs: [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final); hybrid TLS 1.3 key exchange is [RFC 10024](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/) (formerly draft-ietf-tls-ecdhe-mlkem).
+Specs: [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final); hybrid TLS 1.3 key exchange is [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024) (formerly draft-ietf-tls-ecdhe-mlkem).
 
 #### Crypto agility
 
