@@ -52,7 +52,7 @@ A source entry:
 
 ### In-repo (always evaluated)
 
-Source reviews mark findings tracked when the code carries a `TODO` / `FIXME` / `HACK` / `XXX` comment at or near `path:line`, a README note, or an inline issue-tracker reference. Carry these forward as `{kind: in-repo, ref: "TODO at path:line"}` (or similar). Any in-repo signal promotes to `tracked`.
+Source reviews mark findings tracked when the code carries a `TODO` / `FIXME` / `HACK` / `XXX` comment at or near `path:line`, a README note that cites an issue, or an inline issue-tracker reference. Carry these forward as `{kind: in-repo, ref: "TODO at path:line"}` (or similar). Any in-repo signal promotes to `tracked`.
 
 Prose that calls a risk accepted, known, or documented (a comment, a README note) with no ticket reference or TODO-style marker is not an in-repo signal and does not promote to `tracked`.
 

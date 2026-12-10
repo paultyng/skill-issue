@@ -125,6 +125,7 @@ Prompt it to:
 - Use the per-function coverage data and changed-function set to identify uncovered or under-covered functions.
 - Apply the severity heuristics from step 6 by reading function bodies.
 - For each finding, search nearby code and project documentation (TODO/FIXME/HACK/XXX comments, README, issue references) for existing tracking.
+- Take the step 6b survivors as given and report them in the **Surviving mutants** template with `MUT` prefixed IDs. Do not rerun mutants.
 - Return findings using the **uncovered functions** template with `COV-` prefixed IDs.
 - Every finding must include: package, function name, file:line, severity, and tracking status.
 
