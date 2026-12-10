@@ -80,3 +80,16 @@ Large gaps to flag explicitly:
 - No comments on any proto service or RPC.
 - OpenAPI spec with empty descriptions throughout.
 - No `Example*` tests anywhere in the module.
+
+## Ticket References
+
+Check that each ticket key cited in a changed changelog entry or the PR body names the change it describes.
+
+- Regex: `\b[A-Z][A-Z0-9]{1,9}-[1-9][0-9]{0,6}\b`.
+- Denylist (exact match on the project key; standards and encodings, not projects): `UTF`, `SHA`, `CVE`, `RFC`, `ISO`, `TLS`, `AES`, `HTTP`, `CWE`, `GHSA`, `ECMA`, `IEEE`, `FIPS`, `NIST`.
+- Cap: at most 5 distinct inferred project keys and 20 distinct ticket keys per run. Over the cap, take the most frequent and list the rest in Tool availability as not checked.
+- A project key the Jira lookup rejects is dropped with a not-checked line; the other keys still run.
+- Resolve each key with the Atlassian MCP `getJiraIssue` (server name varies by install), with `cloudId` from `getAccessibleAtlassianResources`.
+- A summary that describes a different change is MEDIUM. Quote the entry and the ticket summary.
+- An unresolvable key or an unavailable MCP goes in Tool availability, not findings.
+- A PR body without a ticket key is LOW, only when `REVIEW.md` sets a Jira project or the branch commits or changelog contain ticket keys. No PR, no missing-ticket finding.
