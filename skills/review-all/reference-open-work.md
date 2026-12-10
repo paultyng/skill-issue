@@ -57,7 +57,7 @@ Ticket-key pattern:
 - Regex: `\b[A-Z][A-Z0-9]{1,9}-[1-9][0-9]{0,6}\b`.
 - Denylist (exact match on the project key; standards and encodings, not projects): `UTF`, `SHA`, `CVE`, `RFC`, `ISO`, `TLS`, `AES`, `HTTP`, `CWE`, `GHSA`, `ECMA`, `IEEE`, `FIPS`, `NIST`.
 - Cap: at most 5 distinct inferred project keys and 20 distinct ticket keys per run. Over the cap, take the most frequent and list the rest under Not checked.
-- A project key the Jira lookup rejects is dropped with a Not-checked line; the other keys still run.
+- A project key the Jira lookup rejects is dropped with a Not-checked line; the other keys still run. Some sites return zero issues for an unknown project instead of an error. An inferred key with zero issues whose cited tickets do not resolve counts as rejected.
 
 Use the MCP tool `claude_ai_Atlassian_Rovo:searchJiraIssuesUsingJql` with this JQL template (substitute `<KEY>` and `<RECENCY>`; `<RECENCY>` defaults to 30, override via `Open context: Recency days:`):
 
