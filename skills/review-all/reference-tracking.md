@@ -32,6 +32,7 @@ tracking:
   status: tracked | untracked
   sources: []                  # promoted matches (tier-1 / tier-2 / in-repo)
   possibly_overlaps: []        # weak external matches (tier-3 only)
+  note: "<short text>"         # optional; e.g. "accepted, no ticket"
 ```
 
 A source entry:
@@ -52,6 +53,8 @@ A source entry:
 ### In-repo (always evaluated)
 
 Source reviews mark findings tracked when the code carries a `TODO` / `FIXME` / `HACK` / `XXX` comment at or near `path:line`, a README note, or an inline issue-tracker reference. Carry these forward as `{kind: in-repo, ref: "TODO at path:line"}` (or similar). Any in-repo signal promotes to `tracked`.
+
+Prose that calls a risk accepted, known, or documented (a comment, a README note) with no ticket reference or TODO-style marker is not an in-repo signal and does not promote to `tracked`.
 
 ### Open-work (only when the step 1d block is non-empty)
 
@@ -83,6 +86,7 @@ The `Tracked` column on every consolidated finding table renders this badge. Dis
 - **Untracked + tier-3 only (`possibly_overlaps` non-empty):** `[→ possibly overlaps: <refs>]`. Examples:
   - `[→ possibly overlaps: PR #412]`
   - `[→ possibly overlaps: ISSUE #523 + JIRA AUTH-2583]`
+- **Note:** when `tracking.note` is set, append it after the badge (or alone when the cell is otherwise empty), e.g. `accepted, no ticket`.
 
 Rules:
 
