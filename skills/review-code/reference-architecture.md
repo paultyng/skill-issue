@@ -165,14 +165,14 @@ Speculative abstractions, premature generalization, and over-engineering of the 
 
 What to flag:
 - **Rung 1 (YAGNI)**: speculative abstractions or extension points with a single implementation and no concrete second use case, premature generalization, unused parameters/return values, a single-caller helper.
-- **Rung 2 (reuse)**: reimplementing something the codebase already provides.
+- **Rung 2 (reuse)**: reimplementing something the codebase already provides. For parsing, crypto, and validation the search is required: grep the repo for a helper taking the same input before accepting new code.
 - **Rung 3 (built-ins)**: a hand-rolled helper the standard library or platform already does (e.g. a manual `contains` loop over `slices.Contains`).
 - **Rung 4 (deps)**: a new dependency where an existing one or stdlib suffices — defer the call to `evaluate-dependency`, don't re-argue it here. (`DEP-` covers import-graph / circular-dep / testability findings; the rung-4 *choice to add a dependency* is `MIN-`.)
 - **Rung 5 (smaller)**: dense "clever" one-liners that read worse than the plain form — clear beats clever.
 - **Rung 6 (minimal patterns)**: indirection without value (wrapper types that just delegate, factories always returning the same type), or config/generics nobody requested.
 
 False-positive guard — do NOT flag as over-engineering:
-- The non-negotiables: input validation, error handling, security checks, accessibility. Reducing these is a bug, not minimalism.
+- The non-negotiables: input validation, error handling, security checks, accessibility. Reducing these is a bug, not minimalism. Reuse replaces the code, not the check.
 - A consumer-defined interface used for DI/mocking (per `go-defaults` / `testing-philosophy`) — the test fake is a genuine second implementation.
 - Duplication that hasn't earned an abstraction yet — a little copying is better than a premature abstraction (rule of three, weighted to drift risk). When the copies reach the rule-of-three count, the question stops being a code-review finding and becomes a trajectory call: hand it to `review-trajectory`, which weighs the count against co-change coupling.
 
