@@ -21,7 +21,8 @@ Structured Go test-coverage review producing actionable findings: which new or m
   - Exclude `_test.go`
   - Exclude generated code: anything under `gen/`, `internal/store/db/`, or files whose first 100 lines contain `// Code generated` or `DO NOT EDIT`
 - Derive affected Go packages (unique parent dirs with surviving `.go` files).
-- **If invoked from review-all**: receive `file_list`, `package_paths`, `has_changes`, `base_ref`, and `REVIEW_DIR` from the orchestrator. Skip your own scope confirmation and use the provided values directly.
+- **If invoked from review-all**: receive `file_list`, `package_paths`, `has_changes`, `base_ref`, `BASE_COMMIT`, and `REVIEW_DIR` from the orchestrator. Skip your own scope confirmation and use the provided values directly.
+- **Standalone**: set `BASE_COMMIT=$(git merge-base <base> HEAD)`, with the same `<base>` as the diff above.
 - Set `has_changes` true when scope is "changed files" or when explicit paths have a diff against the base ref. False for full-codebase reviews with no diff baseline. When false, the skill still reports per-package coverage but cannot compute a "changed functions" delta.
 
 ### 2. Run baseline coverage
@@ -76,6 +77,43 @@ Apply heuristics to each uncovered function:
 
 Severity is applied by the investigation subagent's judgment based on reading the function body. No automated complexity check in v1.
 
+### 6b. Targeted mutation of new guards
+
+Line coverage proves a guard ran, not that a test would notice its removal or displacement. Mutate new guards and check that tests fail.
+
+Skip when `has_changes` is false, and say so in the report.
+
+**Guard**: an `if` in a changed function that returns an error or exits early. Enumerate from `git diff "$BASE_COMMIT"...HEAD`, new or modified lines only.
+
+**Setup.** Never edit the user's tree. Run mutants in a throwaway worktree:
+
+```sh
+MUT_DIR=$(mktemp -d)
+git worktree add --detach "$MUT_DIR" HEAD
+```
+
+Always run `git worktree remove --force "$MUT_DIR"` at the end, also on failure.
+
+**Mutants** per guard:
+
+- **Delete**: remove the guard.
+- **Reorder**: when the guard precedes a call with a side effect (network, file, DB, external client), move the guard after that call.
+
+**Run.** Per mutant, test only that package: `go test -short -count=1 ./<pkg>`.
+
+- Build fails: skipped, counted in the report.
+- Tests pass: survivor.
+- Restore before the next mutant: `git -C "$MUT_DIR" checkout -- .`
+
+**Cap**: 20 mutants. Over the cap, take guards in diff order. List the rest in a `Not mutated` line under the Surviving mutants table.
+
+**Severity:**
+
+- Surviving delete mutant: HIGH.
+- Surviving reorder mutant: HIGH when the side effect is a network or external call, MEDIUM otherwise.
+
+**Fix text**: assert the specific error (`errors.Is`) or the side-effect count, not only `err != nil`.
+
 ### 7. Launch investigation subagent
 
 Launch a single investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet` per `subagent-model-routing`) with the system context, scope, and parsed coverage data.
@@ -127,7 +165,7 @@ GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 GIT_COMMIT=$(git rev-parse --short HEAD)
 GIT_COMMIT_FULL=$(git rev-parse HEAD)
 GIT_SUBJECT=$(git log -1 --pretty=%s)
-# When scope is diff-based, also: BASE_REF=<base>; BASE_COMMIT=$(git rev-parse --short "$BASE_REF")
+# When scope is diff-based, also: BASE_REF=<base>; BASE_COMMIT=$(git merge-base "$BASE_REF" HEAD)
 ```
 
 Header template (placed at the top of the output `.md`, before the H1 title):
@@ -182,6 +220,17 @@ When no baseline exists, omit the **Delta** column. When `has_changes` is false,
 
 **Tracked column values:** Use `—` for new findings. For already-captured findings: `TODO in file:line`, `FIXME in file:line`, `README`, `#123` (issue reference).
 
+### Surviving mutants
+
+```markdown
+| # | Package | Guard (File:Line) | Mutation | Severity | Fix | Tracked |
+|---|---------|-------------------|----------|----------|-----|---------|
+| MUT1 | internal/auth | auth/verify.go:57 | delete | HIGH | assert `errors.Is(err, ErrExpired)` | — |
+| MUT2 | internal/sync | sync/push.go:31 | reorder after `client.Do` | HIGH | assert zero client calls on invalid input | — |
+
+Not mutated: sync/pull.go:88 (over cap)
+```
+
 ### Tool availability
 
 ```markdown
@@ -189,6 +238,7 @@ When no baseline exists, omit the **Delta** column. When `has_changes` is false,
 |------|--------|-------|
 | `go test -coverprofile` | ran | produced coverage.out (1.2 MB) |
 | `go tool cover -func` | ran | parsed 412 functions |
+| `go test` (mutants) | ran | 12 mutants, 2 survived, 1 skipped (build failed) |
 | Prior baseline | found | reviews/2026-04-18/coverage.out |
 ```
 
@@ -196,7 +246,7 @@ When no baseline exists, omit the **Delta** column. When `has_changes` is false,
 
 ## Guidelines
 
-- **Single subagent.** This skill uses one investigation subagent; coverage parsing is mechanical and the only judgment call is severity grading.
+- **Single subagent.** This skill uses one investigation subagent; coverage parsing is mechanical and the only judgment call is severity grading. Step 6b runs in the parent before the subagent; survivors are passed to it.
 - **When called from review-all**, skip standalone `REVIEW_DIR` resolution (the orchestrator owns it) and skip scope confirmation. Use the provided file list, package paths, `has_changes` flag, base ref, and `REVIEW_DIR`.
 - **No follow-up re-evaluation table.** Coverage findings are derivable from current state on every run, unlike static-analysis findings which can persist after a fix.
 - **REVIEW.md integration**: If a `REVIEW.md` was provided by the review-all orchestrator (or exists at the repo root when running standalone), respect any **Skip** patterns by excluding matching files from scope, and treat any **Always check** rules touching coverage thresholds as HIGH-severity floors.
