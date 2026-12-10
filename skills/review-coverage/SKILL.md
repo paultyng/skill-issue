@@ -96,8 +96,8 @@ Always run `git worktree remove --force "$MUT_DIR"` at the end, also on failure.
 
 **Mutants** per guard:
 
-- **Delete**: remove the guard.
-- **Reorder**: when the guard precedes a call with a side effect (network, file, DB, external client), move the guard after that call.
+- **Delete**: disable the guard by appending `&& false` to its condition. This keeps init statements, calls, and imports compiling.
+- **Reorder**: when the guard precedes a call with a side effect (network, file, DB, external client), move the guard after that call. Keep the call compiling: `err := call(...)`, then the guard, then `return err`. A guard that precedes no side effect gets only the delete mutant.
 
 **Run.** Per mutant, test only that package: `go test -short -count=1 ./<pkg>`.
 
@@ -105,7 +105,7 @@ Always run `git worktree remove --force "$MUT_DIR"` at the end, also on failure.
 - Tests pass: survivor.
 - Restore before the next mutant: `git -C "$MUT_DIR" checkout -- .`
 
-**Cap**: 20 mutants. Over the cap, take guards in diff order. List the rest in a `Not mutated` line under the Surviving mutants table.
+**Cap**: 20 mutants. Over the cap, take guards in diff order. List the rest in a `Not mutated` line under the Surviving mutants table. Count build failures in a `Skipped (build failed)` line next to it.
 
 **Severity:**
 
@@ -229,6 +229,7 @@ When no baseline exists, omit the **Delta** column. When `has_changes` is false,
 | MUT2 | internal/sync | sync/push.go:31 | reorder after `client.Do` | HIGH | assert zero client calls on invalid input | — |
 
 Not mutated: sync/pull.go:88 (over cap)
+Skipped (build failed): 0
 ```
 
 ### Tool availability
