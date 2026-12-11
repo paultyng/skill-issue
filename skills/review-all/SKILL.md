@@ -21,6 +21,7 @@ Orchestrate all domain-specific review skills as parallel subagents, then consol
 - **Empty diff stops the run.** Decide emptiness with `git diff --name-only "$BASE_REF"...HEAD` (no `--diff-filter`). If it lists nothing, report "No changes to review" and stop. A deletion-only change proceeds: list deleted paths in the dispatch table and under **Not checked**; they get no `COVERAGE` rows.
 - **Pass the resolved scope** (file list, derived package paths, and file-type flags below) to each review subagent in step 3 so they skip their own scope confirmation and use the provided scope directly.
 - **Resolve `pr_url` for deep-linking** (display-only, used in the final consolidated report). Run `gh pr view --json url -q .url 2>/dev/null` to capture the PR URL for the current branch (or for the PR number the user supplied via `gh pr view <num> --json url -q .url`). Empty string if no PR exists. Pass `pr_url` to each subagent in step 3 and to the summarization subagent in step 4. Subagents wrap finding `path:line` references using `~/.claude/scripts/pr-deeplink.sh "$pr_url" <path> <line>`. See [Finding link wrapping](#finding-link-wrapping) below.
+- **Capture `pr_body`** (input for step 1d and the summarizer). Run `gh pr view --json body -q .body 2>/dev/null` (or `gh pr view <num> ...` for a user-supplied PR). Empty string if no PR exists. Pass `pr_body` to step 1d, the review-documentation subagent, and the step 4 summarizer. Do NOT pass it to the Invariant adversary.
 - **Classify the resolved files** to determine which reviews to launch:
   - `has_code`: any source files (`.go`, `.rs`, `.ts`, `.tsx`, `.js`, `.jsx`, `.swift`, `.kt`, `.kts`, `.py`, `.rb`)
   - `has_go`: any `.go` files
@@ -85,7 +86,7 @@ If no `REVIEW.md` exists, proceed without it. All review skills have their own r
 - Skip: true                    # disable open-work-context lookup entirely
 - Include PRs: false            # disable GH PR source
 - Include issues: false         # disable GH issue source
-- Jira project: AUTH            # enable Jira source with this project key
+- Jira project: AUTH            # enable Jira source with this project key; overrides inference
 - Recency days: 60              # override the 30-day window
 
 ## Policy gate
@@ -128,7 +129,7 @@ Continue to 1d once the gate decision is recorded.
 
 ### 1d. Resolve open-work context
 
-Resolve related open PRs, issues, and tickets per [reference-open-work.md](reference-open-work.md). It defines the keyword filter, the lookups, and the rendered `Open work context` block.
+Resolve related open PRs, issues, and tickets per [reference-open-work.md](reference-open-work.md). It defines the keyword filter, the lookups, and the rendered `Open work context` block. Pass it `pr_body` for Jira key inference.
 
 ### 2. System overview
 
@@ -235,7 +236,7 @@ Each subagent should NOT write its own output file; it returns findings to this 
 
 Hand the summarizer the merged set, the coverage gaps, the raw reviewer output, and the Not-checked list: reviewers without `COVERAGE` rows, failed or empty subagents, unparseable or headerless findings, deleted paths, uncommitted changes, lens validation failures from 1b, step 1d skipped (empty keywords) or failed lookups, failed tools, and any queued heavy review that never started or failed. Severity, Blocking, and Conf come from the merged set; the raw output supplies finding text only and MUST NOT override demotion. The summarizer's semantic dedupe below is the fallback for overlapping findings with different `dkey`s; it combines them per item 5 and lists both `dkey`s.
 
-After all review subagents complete, launch a single summarization subagent (`subagent_type="generalPurpose"`, `model: opus` per `subagent-model-routing` — cross-cutting dedup and prioritization across all review domains) with the full findings from each review subagent. Pass `pr_url` so it can preserve and apply the [Finding link wrapping](#finding-link-wrapping) convention when rewriting tables.
+After all review subagents complete, launch a single summarization subagent (`subagent_type="generalPurpose"`, `model: opus` per `subagent-model-routing` — cross-cutting dedup and prioritization across all review domains) with the full findings from each review subagent. Pass `pr_url` so it can preserve and apply the [Finding link wrapping](#finding-link-wrapping) convention when rewriting tables. Pass `pr_body` so it can spot accepted-risk prose.
 
 Prompt it to:
 1. **Deduplicate** overlapping findings across all reviews. Common overlaps to watch for:
@@ -248,7 +249,7 @@ Prompt it to:
    - code ↔ api-compat (e.g. a proto change flagged for design AND for wire compat)
    - invariant-adversary ↔ code / reliability / database (it reaches the same defect from the invariant side; keep its evidence, which cites dependency source, and combine the duplicates per pre-merge item 5)
 2. **Cross-reference** each deduplicated finding to its source review and IDs.
-3. **Compute unified tracking** for each deduplicated finding. Populate `tracking: {status, sources, possibly_overlaps}` per [reference-tracking.md](reference-tracking.md). Combines in-repo signals (TODO / FIXME etc., always evaluated) with open-work signals (tier-1 path mention / tier-2 symbol mention / tier-3 keyword match against the step-1d set). Tier-1 and tier-2 promote to `tracked`; tier-3 stays `untracked` with a `possibly_overlaps` annotation. Terminal-state items (closed / merged PRs, closed issues, `statusCategory = Done` Jira) never produce a source entry.
+3. **Compute unified tracking** for each deduplicated finding. Populate `tracking: {status, sources, possibly_overlaps}` per [reference-tracking.md](reference-tracking.md). Combines in-repo signals (TODO / FIXME etc., always evaluated) with open-work signals (tier-1 path mention / tier-2 symbol mention / tier-3 keyword match against the step-1d set). Tier-1 and tier-2 promote to `tracked`; tier-3 stays `untracked` with a `possibly_overlaps` annotation. Terminal-state items (closed / merged PRs, closed issues, `statusCategory = Done` Jira) never produce a source entry. A finding that code, docs, or `pr_body` mark as an accepted, known, or documented risk, with no tracking source, stays untracked with `note: accepted, no ticket`, and the fix recommends filing one. This overrides a source reviewer's README-only or comment-only tracked mark.
 4. **Prioritize and lay out** per [reference-tracking.md § Findings layout in SUMMARY.md](reference-tracking.md#findings-layout-in-summarymd): two flat tables (untracked above the fold; tracked collapsed in a `<details>` block), severity desc then category alpha, `tracking` rendered inline per [reference-tracking.md § Badge rendering](reference-tracking.md#badge-rendering).
 5. **Recommend fix order**, considering dependencies between findings and effort estimates. Tracked findings (tier-1 or tier-2 source) may be deprioritized when the source indicates an active plan. A `possibly_overlaps` annotation (tier-3 only) does not affect ordering.
 6. **Tool Availability summary**. Consolidate from all reviews into a summary listing which automated tools ran successfully, which were skipped, and why.

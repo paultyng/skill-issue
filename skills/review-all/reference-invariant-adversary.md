@@ -29,6 +29,7 @@ Each line below is a class of bug this reviewer has failed to find before. Treat
 - The smallest and largest values validation accepts: check they hold the invariants under real precision (truncation, serialization granularity), latency, and clock skew, not only in a hermetic test.
 - Asymmetry across equivalence classes: if one class of null round-trips through a token and another is written as a literal, the asymmetry is the bug even when each path works alone.
 - Pairs: two calls in sequence, two arguments of one kind in one statement, an argument plus a row cell, a request plus the background work it spawns, a retry plus the original. Most violations need two of something to show.
+- Guard ordering: a guard (authz, ownership, allow-list) MUST run before the first network, file, or external call it protects. List each such guard and call pair as an invariant.
 - Ownership after the caller leaves: a library that accepts a context on its public API may not propagate it to work it schedules internally. Read the dependency source and cite it.
 - Timeout budgets: an outer deadline must exceed the sum of the inner timeouts it can contain, counting retries and first-call lazy initialization.
 - Pre-existing bugs in code the diff touches or calls are in scope. Prefix them `pre-existing:`; the diff is the reason anyone is looking.
@@ -36,6 +37,7 @@ Each line below is a class of bug this reviewer has failed to find before. Treat
 ## Hard constraints
 
 - MUST cite evidence as defined above for every finding. A finding without it is dropped or marked unverified, never reported as confirmed.
+- MUST name who controls the input in every hardening finding (stricter parsing, extra validation, size limits): attacker, authenticated caller, operator, or platform. Derive it from the code and diff only, such as a file the runtime writes, config the deploy owns, or a request body. Operator or platform input is P3 with `blocking=n`.
 - MUST NOT treat the diff's own description of itself (names, comments, commit text, test names) as evidence of behavior.
 - MUST NOT modify production code or tests. Reading, running existing tests, and writing throwaway probes outside the tree are fine.
 - MUST report "no violations found" for an enumeration that produced none. An empty enumeration and a skipped enumeration are different results.
@@ -65,10 +67,10 @@ Each line below is a class of bug this reviewer has failed to find before. Treat
 
 ### Findings
 
-| Priority | Finding | Class | Evidence | Tracked |
-|----------|---------|-------|----------|---------|
-| P0 | Description with concrete fix | invariant / equivalence / interaction / ownership / budget | `path:line` | — |
-| P1 | pre-existing: description | equivalence | `path:line` | — |
+| Priority | Finding | Class | Evidence | Tracked | Input controller |
+|----------|---------|-------|----------|---------|------------------|
+| P0 | Description with concrete fix | invariant / equivalence / interaction / ownership / budget / ordering | `path:line` | — | attacker |
+| P1 | pre-existing: description | equivalence | `path:line` | — | authenticated caller |
 
 ```
 FINDING | rule_id=<id> | sev=P0 | blocking=y | conf=high | dkey=<path>:<line>:<rule_id>

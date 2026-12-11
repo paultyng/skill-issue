@@ -12,6 +12,7 @@ Structured documentation review producing actionable, prioritized findings with 
 ### 1. Scope and explore
 
 - Confirm scope with the user: full codebase, specific packages/directories, changed files only (PR or branch diff), or specific concern.
+- When a PR exists, fetch its body with `gh pr view --json body -q .body`. Use `pr_body` instead when review-all supplies it.
 - **Resolve scope to a file/package list.** Based on what the user requested:
   - **Changed files (PR or branch):** Run `git diff --name-only --diff-filter=d <base>...HEAD` to get changed files (default `<base>` is `main`). If the user references a PR number, use `gh pr diff <number> --name-only` instead. Filter to relevant file types (`.go`, `.proto`, `.md`, OpenAPI specs). Derive affected Go packages from the file paths (unique parent directories containing `.go` files).
   - **Explicit paths/packages:** The user may specify directories (e.g. `internal/auth/`), Go package patterns (e.g. `./internal/auth/...`), or individual files. When given a directory or package pattern, include all files under it. Derive Go package paths for `go doc` invocations.
@@ -72,6 +73,10 @@ Prompt the subagent to:
   - Code examples; spot-check function/type names against actual exports.
 - Flag large documentation gaps: no README, no CONTRIBUTING guide (for OSS projects), no architectural overview for multi-service repos.
 - Trace rationale claims in markdown to the code that produces them. See Rationale Claims in [reference.md](reference.md).
+- Extract ticket keys from changed changelog entries and the PR body, using the pattern in Ticket References in [reference.md](reference.md). Resolve each with the Atlassian MCP `getJiraIssue` (server name varies by install), taking `cloudId` from `getAccessibleAtlassianResources`.
+  - A summary that describes a different change: MEDIUM.
+  - An unresolvable key or an unavailable MCP: a line in the report's Tool availability section (add the section to the output if absent).
+  - A PR body without a ticket key: LOW, only when `REVIEW.md` sets a Jira project or the branch commits or changelog contain ticket keys. No PR, no missing-ticket finding.
 - Return findings with `DOC-` prefixed IDs.
 
 ### 3. Summarize

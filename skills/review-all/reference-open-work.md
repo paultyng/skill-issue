@@ -46,9 +46,18 @@ Post-filter: keep entries where `title || labels[*].name` contains ≥1 keyword.
 
 **Fail-soft**: same as the PR source — record `Issue lookup unavailable: <reason>` under **Not checked** and continue.
 
-**Source: open Jira tickets (opt-in)**
+**Source: open Jira tickets**
 
-Run this substep **only** when `REVIEW.md` declares `Open context: Jira project: <KEY>`. No default; absence means no Jira lookup.
+Project keys come from `REVIEW.md` `Open context: Jira project: <KEY>`. An explicit key overrides inference.
+
+When `REVIEW.md` sets no Jira project, infer project keys with the ticket-key pattern below, from `git log "$BASE_COMMIT"..HEAD`, changed changelog files, and `pr_body`. Run the same JQL per inferred key. No keys: skip the lookup and record `Jira lookup skipped: no project key found` under **Not checked**. `Open context: Skip: true` still disables it.
+
+Ticket-key pattern:
+
+- Regex: `\b[A-Z][A-Z0-9]{1,9}-[1-9][0-9]{0,6}\b`.
+- Denylist (exact match on the project key; standards and encodings, not projects): `UTF`, `SHA`, `CVE`, `RFC`, `ISO`, `TLS`, `AES`, `HTTP`, `CWE`, `GHSA`, `ECMA`, `IEEE`, `FIPS`, `NIST`.
+- Cap: at most 5 distinct inferred project keys and 20 distinct ticket keys per run. Over the cap, take the most frequent and list the rest under Not checked.
+- A project key the Jira lookup rejects is dropped with a Not-checked line; the other keys still run. Some sites return zero issues for an unknown project instead of an error. An inferred key with zero issues whose cited tickets do not resolve counts as rejected.
 
 Use the MCP tool `claude_ai_Atlassian_Rovo:searchJiraIssuesUsingJql` with this JQL template (substitute `<KEY>` and `<RECENCY>`; `<RECENCY>` defaults to 30, override via `Open context: Recency days:`):
 
