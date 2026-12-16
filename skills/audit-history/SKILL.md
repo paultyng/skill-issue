@@ -60,9 +60,12 @@ Claude Code (Y transcripts, Z memories):
 - project-c: Y2 transcripts, 0 memories
 
 Global rules: R rules in ~/.claude/rules/
+Always-load rules: N bytes total (~/.claude/rules/: A; repo rules/: B). Largest 5: [file: bytes]
 Empty memory directories: [list]
 Projects with sessions but no memories: [list]
 ```
+
+For rule size, count only always-load rules (rule files without `paths:` frontmatter) in `~/.claude/rules/` and in the repo's `rules/` if present. Report their total bytes and the 5 largest, each flagged as a path-scoping or skill candidate.
 
 ## Phase 2 -- Batch and Dispatch
 
