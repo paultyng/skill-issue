@@ -13,6 +13,7 @@ Determine from the user:
 - **Title**: what decision is being made
 - **Location**: which Notion page or database to create under (ask if unclear)
 - **Options**: the alternatives being evaluated (may emerge during research)
+- **Recommendation**: the user's preferred option and reasoning. If the user has none, the section is titled `Draft recommendation (agent)` until the user confirms it, then renamed `Recommendation`.
 
 ## 2. Research (if needed)
 

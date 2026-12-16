@@ -45,7 +45,7 @@ Plan files in `.plans/` are gitignored by design; they do not need to be committ
 
 ### 2. Pre-flight gate: review-plan
 
-Invoke the `review-plan` skill as a subagent at `model: fable` (per `subagent-model-routing`). Pass the resolved plan path. Branch on the returned verdict:
+Invoke the `review-plan` skill as a subagent at `model: fable`, `effort: high` (per `subagent-model-routing`). Pass the resolved plan path. Branch on the returned verdict:
 
 | Verdict | Action |
 |---|---|
@@ -115,7 +115,7 @@ For each unchecked `- [ ]` task in plan order:
 
 #### (a) Implementer subagent
 
-Spawn a `general-purpose` subagent at `model: sonnet` (per `subagent-model-routing`) with Edit/Write/Bash. Build the prompt per [reference.md → Implementer prompt template](reference.md#implementer-prompt-template).
+Spawn a `general-purpose` subagent at `model: sonnet`, `effort: medium` (per `subagent-model-routing`) with Edit/Write/Bash. Build the prompt per [reference.md → Implementer prompt template](reference.md#implementer-prompt-template).
 
 **Critical**: the parent reads the task's named files **once** and injects content inline. The subagent must NOT re-read them — that defeats the delegation and risks reading a different version.
 
@@ -137,7 +137,7 @@ Determine which reviewers apply based on what changed in this task. Use the tabl
 
 Run reviewers **serially**, not parallel — they all comment on the same diff and parallel runs produce duplicated findings.
 
-Use `model: fable` for reviewers. Deeper judgment than the implementer, and a reviewer on a different model from both the Sonnet implementer and the parent weakens self-agreement.
+Use `model: fable`, `effort: high` for reviewers. Deeper judgment than the implementer, and a reviewer on a different model from both the Sonnet implementer and the parent weakens self-agreement.
 
 #### (d) Triage findings
 

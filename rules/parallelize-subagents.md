@@ -24,6 +24,8 @@ Concrete examples of context-flood work that belongs in a subagent:
 - Delegate single-task investigations of >2 files even when sequential. The subagent returns the summary; the raw reads stay in its context.
 - Prefer multiple focused subagents over one sweeping walkthrough; focused prompts produce better summaries.
 - Subagents cannot spawn subagents. The parent owns all fan-out; plan it up front.
+- Delegation is not free. Each subagent pays for its own context and a short-lived cache, so N parallel subagents cost roughly N times one. Delegate when isolation or parallelism pays for that. For a known file or symbol, use a direct tool call (`delegate-investigation`).
+- Keep one model and effort per subagent role across a run (`subagent-model-routing`).
 
 ## Anti-patterns
 

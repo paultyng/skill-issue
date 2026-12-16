@@ -67,10 +67,16 @@ For a tooling, library, or API change, lead with a consumer-facing usage example
 
 <1–3 bullets covering what changed and why>
 
+## Review focus
+
+<only when the diff exceeds ~20 files or ~500 lines; at most 3 bullets naming risky files or unverified claims; otherwise omit this section>
+
 ## Test plan
 
 - [ ] <specific verification steps>
 ```
+
+Add `## Review focus` after Summary only when the diff exceeds ~20 files or ~500 lines. Omit it otherwise.
 
 ## 5. Check the body
 
