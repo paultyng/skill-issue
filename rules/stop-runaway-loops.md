@@ -1,13 +1,13 @@
 # stop-runaway-loops
 
-A loop that repeats without progress burns tokens and time. Stop it at the second repeat, not the fifth.
+A loop that repeats without progress burns tokens and time. Stop it at the second identical failure, not the fifth.
 
 ## Stop when
 
 - The same command fails twice with no change in approach between the attempts.
 - The same tool call repeats with near-identical arguments and the result does not move toward the goal.
 
-Frequently missed: a third identical retry. It MUST NOT happen. Retrying unchanged is hoping, not debugging.
+Frequently missed: a third identical attempt. It MUST NOT happen. Retrying unchanged is hoping, not debugging.
 
 ## Then
 

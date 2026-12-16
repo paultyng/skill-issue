@@ -13,6 +13,7 @@ Determine from the user:
 - **Title**: what decision is being made
 - **Location**: which Notion page or database to create under (ask if unclear)
 - **Options**: the alternatives being evaluated (may emerge during research)
+- **Recommendation**: the user's preferred option and reasoning. If the user has none, the section is titled `Draft recommendation (agent)` until the user confirms it, then renamed `Recommendation`.
 
 ## 2. Research (if needed)
 
@@ -51,10 +52,8 @@ Use the Notion MCP to create a page with this structure:
 - <terse bullet>
 
 ## Recommendation
-<Which option and why, 1-2 sentences; title `Draft recommendation (agent)` until the user confirms>
+<Which option and why, 1-2 sentences>
 ```
-
-Before writing the Recommendation, ask the user for their recommendation and reasoning. Use it as the basis. If the user skips or has none, title the section `Draft recommendation (agent)` until the user confirms it, then rename it to `Recommendation`.
 
 Formatting rules:
 - Be terse throughout. No filler.

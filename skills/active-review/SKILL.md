@@ -40,16 +40,16 @@ State the chosen path to the user in one line before proceeding: `reusing review
 
 ### 3. Readiness bar
 
-AI-assisted work not ready for human attention can be sent back instead of reviewed. Fail on any of:
+Work not ready for human attention goes back to the author instead of being reviewed. Fail on any of:
 
 - Empty or template-only `body`.
 - Failing CI in `statusCheckRollup` with no explanation in `body`.
 - No `Test plan` heading (or equivalent checklist) in `body`.
-- Generated bulk `body` does not explain: files with a `Code generated` / `DO NOT EDIT` header, or lockfile churn, over half the diff lines.
+- Generated bulk `body` does not explain: files with a `Code generated` / `DO NOT EDIT` header, or lockfile churn, over half the diff lines (`gh pr diff <number>`).
 
-Branch-only mode (no PR): skip the body and CI checks; check only generated bulk.
+Branch-only mode (no PR): skip this step. There is no author to send back to.
 
-On fail, emit the `## Verdict: Send back` block (see Output template) and **stop**: no `/review-all`, no line comments.
+On fail, emit the `## Verdict: Send back` block (see Output template) and **stop**: no `/review-all`, no line comments. If the user then asks to review anyway, continue at step 4.
 
 ### 4. Run /review-all if needed
 
@@ -168,7 +168,7 @@ Recognize these arguments after the target (`/active-review <PR> --rereview`, et
 - **`--focus "<area>"`** — passed through to `/review-all` when a fresh run is needed. Ignored when reusing a fresh artifact (the focus was baked in at run time; re-run if the scope shifted).
 - **`--include-tracked`** — also emit the `Tracked (already known)` section after the untracked drafts. Default omits it (tracked items have owners; redirect the human's eyes to untracked).
 - **`--rereview`** — assumes a prior `SUMMARY.md` exists at an earlier SHA. Load both, and in the inline-comments section group findings as: **still present**, **addressed**, **new since last review**. Use this when the author has pushed updates.
-- **`--gap`** — narrow the drafts to the *remaining gap*: emit only findings that are **not fully covered** by an existing comment (findings with no comment, plus `partial` ones), hiding `full` ones. Coverage is assessed for every run (steps 4–5); this flag only changes what's emitted. Frame the output as "things you may have missed".
+- **`--gap`** — narrow the drafts to the *remaining gap*: emit only findings that are **not fully covered** by an existing comment (findings with no comment, plus `partial` ones), hiding `full` ones. Coverage is assessed for every run (steps 5–6); this flag only changes what's emitted. Frame the output as "things you may have missed".
 
 The flags compose: `--rereview --severity high` is "what's still broken at high severity since I last looked." `--rereview --gap` applies coverage within each rereview bucket (still present / addressed / new).
 
@@ -176,7 +176,7 @@ The flags compose: `--rereview --severity high` is "what's still broken at high 
 
 - **Never posts.** No `gh pr review`, no `gh api … POST`, no comment-creation MCP tools. Output is for the human to paste.
 - **Local only.** No telemetry. No external writes.
-- **No file output.** All three blocks render inline.
+- **No file output.** All blocks render inline.
 - **No fabrication.** If `SUMMARY.md` is empty or `/review-all` returns zero findings, say "no findings at <severity> floor" and stop. Do not invent placeholder concerns.
 - **Deep-links are required** when a PR URL exists. Plain `path:line` is acceptable only in branch-only fallback mode.
 
