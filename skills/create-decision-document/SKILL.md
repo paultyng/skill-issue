@@ -51,8 +51,10 @@ Use the Notion MCP to create a page with this structure:
 - <terse bullet>
 
 ## Recommendation
-<Which option and why, 1-2 sentences>
+<Which option and why, 1-2 sentences; title `Draft recommendation (agent)` until the user confirms>
 ```
+
+Before writing the Recommendation, ask the user for their recommendation and reasoning. Use it as the basis. If the user skips or has none, title the section `Draft recommendation (agent)` until the user confirms it, then rename it to `Recommendation`.
 
 Formatting rules:
 - Be terse throughout. No filler.
