@@ -84,7 +84,7 @@ Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
 Go wide. Launch one subagent per bin in `batches.tsv`, all in a single message. Do not cap the count. Ten bins means ten extractors.
 
 1. Each subagent receives its bin's extract paths and the extraction schema below. A chunk file (`<uuid>.part-*`) is one slice of a split session. Merge chunk results by UUID in Phase 3.
-2. Use `model: haiku` per `subagent-model-routing`: schema-driven extraction with bounded output, no synthesis.
+2. Use `model: haiku`, `effort: low` per `subagent-model-routing`: schema-driven extraction with bounded output, no synthesis.
 3. Cursor transcripts are not covered by the script. Pre-extract them with `jq` the same way before binning.
 
 #### Transcript Extraction Schema
@@ -113,7 +113,7 @@ Return per transcript:
 
 ### Memory Subagent (structural checks)
 
-Launch **1 subagent** (`model: haiku`) in the same message as the transcript extractors. It performs the mechanical checks below across all memory files. Cross-project reasoning belongs to the Phase 3 aggregator, not to this stage.
+Launch **1 subagent** (`model: haiku`, `effort: low`) in the same message as the transcript extractors. It performs the mechanical checks below across all memory files. Cross-project reasoning belongs to the Phase 3 aggregator, not to this stage.
 
 Structural checks:
 
@@ -148,7 +148,7 @@ For each memory file, extract:
 
 ## Phase 3 -- Aggregate and Rank
 
-After all subagents complete, launch **1 aggregator subagent** (`model: fable`) for Phases 3 and 4 and the Phase 5 dry run. Cross-batch synthesis and ranking is open-ended judgment, the Fable row of `subagent-model-routing`. Paste inline: every extractor return, the memory subagent return, and the names and one-line descriptions of existing skills and rules (step 4). The parent does not aggregate or rank itself.
+After all subagents complete, launch **1 aggregator subagent** (`model: fable`, `effort: high`) for Phases 3 and 4 and the Phase 5 dry run. Cross-batch synthesis and ranking is open-ended judgment, the Fable row of `subagent-model-routing`. Paste inline: every extractor return, the memory subagent return, and the names and one-line descriptions of existing skills and rules (step 4). The parent does not aggregate or rank itself.
 
 The aggregator does the following:
 

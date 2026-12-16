@@ -15,7 +15,7 @@ work, not a post-merge step.
 What each producing skill writes, and where its harvestable content sits:
 [reference.md](reference.md).
 
-Extract with one `model: sonnet` subagent per artifact, in parallel, each
+Extract with one `model: sonnet`, `effort: medium` subagent per artifact, in parallel, each
 returning candidates with `path:line`. The parent probes, dedups, routes, and
 owns every prompt and write.
 

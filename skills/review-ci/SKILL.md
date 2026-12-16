@@ -45,7 +45,7 @@ Produce a brief pipeline summary covering:
 
 ### 3. Launch investigation subagent
 
-Launch a single investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet` per `subagent-model-routing`) with the system overview and in-scope file list.
+Launch a single investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet`, `effort: high` per `subagent-model-routing`) with the system overview and in-scope file list.
 
 Prompt it to:
 - Findings must concern the in-scope files. Read beyond them (callees, callers, third-party source) wherever a finding depends on that behavior.

@@ -156,7 +156,7 @@ Pick reviewers based on which file extensions / patterns changed in the task. Mu
 
 ## Reviewer prompt template
 
-Reviewers run at `model: fable`. Give the reviewer the goal, the evidence standard, and the invariants its output must hold. It decides how to look; do not hand it a step list.
+Reviewers run at `model: fable`, `effort: high`. Give the reviewer the goal, the evidence standard, and the invariants its output must hold. It decides how to look; do not hand it a step list.
 
 ```
 You are the independent reviewer for ONE task of an approved plan. The implementer (a different model) reported DONE. Decide whether that is true.

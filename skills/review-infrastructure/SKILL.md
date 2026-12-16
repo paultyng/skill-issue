@@ -46,7 +46,7 @@ This anchors findings to the actual deployment topology.
 
 ### 3. Launch investigation subagents in parallel
 
-Launch investigation subagents concurrently using the Task tool (`model: sonnet` per `subagent-model-routing` — infra analysis needs to interpret resource relationships, not just pattern-match). Each receives the system overview and the relevant subset of in-scope files. Only launch subagents whose preconditions are met.
+Launch investigation subagents concurrently using the Task tool (`model: sonnet`, `effort: high` per `subagent-model-routing` — infra analysis needs to interpret resource relationships, not just pattern-match). Each receives the system overview and the relevant subset of in-scope files. Only launch subagents whose preconditions are met.
 
 | Subagent | Precondition | Categories |
 |---|---|---|

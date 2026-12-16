@@ -71,7 +71,7 @@ Promote raw dumps into structured **achievement cards**. Hybrid two-stage:
 1. **Enumerate** the work-list per source (cheap; from Phase 2 dumps).
 2. **Fan out** summarization subagents only where volume warrants. Subdivide **per-artifact** (one PR/doc/ticket) for low volume, or **per-time-bucket** (e.g. per week / per month) when a source has many small items — bucketing keeps each subagent's context tight and preserves chronology.
 
-Each subagent follows `subagent-prompt-contract`: one-sentence goal, the relevant raw dump pasted inline (do **not** ask it to re-read this SKILL.md or re-query the source), the card schema below as the output cap, and a `Status:` prefix line. Use `model: haiku` for schema-driven extraction, `model: sonnet` where interpreting impact requires judgment (per `subagent-model-routing`).
+Each subagent follows `subagent-prompt-contract`: one-sentence goal, the relevant raw dump pasted inline (do **not** ask it to re-read this SKILL.md or re-query the source), the card schema below as the output cap, and a `Status:` prefix line. Use `model: haiku`, `effort: low` for schema-driven extraction, `model: sonnet`, `effort: medium` where interpreting impact requires judgment (per `subagent-model-routing`).
 
 ### Achievement card schema
 

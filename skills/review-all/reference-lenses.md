@@ -32,7 +32,7 @@ Record each failure under **Not checked** in SUMMARY.md. An id collision, invali
 
 In diff scope, dispatch a lens only when its globs match at least one changed file (explicit-path scope: at least one resolved file); a lens whose files exist but did not change does not run. In full-codebase scope (including a policy-gate rescope), dispatch when its globs match any tracked file.
 
-Lens subagent: `model: sonnet`, prompt contains:
+Lens subagent: `model: sonnet`, `effort: high`, prompt contains:
 
 - the lens id, the criteria text or path, and only the matched in-scope files
 - the finding contract (FINDING header and COVERAGE rows), with `Category` = `lens:<id>`
