@@ -63,7 +63,7 @@ Tool output is **input** to the review; the subagent triages and contextualizes.
 
 ### 4. Launch investigation subagent
 
-Launch a single investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet` per `subagent-model-routing`) with: resolved policy, tool outputs, and the changed-spec file list.
+Launch a single investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet`, `effort: high` per `subagent-model-routing`) with: resolved policy, tool outputs, and the changed-spec file list.
 
 Prompt it to:
 - For each detected change, classify as: **wire-breaking** / **behavior-breaking** / **policy-breaking** / **non-breaking**. See [reference.md](reference.md) for the matrix.

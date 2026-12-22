@@ -35,7 +35,7 @@ Produce a brief telemetry summary covering:
 
 ### 3. Launch investigation subagent
 
-Launch a single investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet` per `subagent-model-routing`) with the system overview and in-scope file list.
+Launch a single investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet`, `effort: high` per `subagent-model-routing`) with the system overview and in-scope file list.
 
 Prompt it to:
 - Read all in-scope source files and any observability config files (Prometheus, OTel Collector, dashboard JSON).

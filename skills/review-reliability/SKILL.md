@@ -40,7 +40,7 @@ Annotate each step: local or I/O, serial or parallel, cached or uncached.
 
 ### 3. Launch investigation subagent
 
-Launch one investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet` per `subagent-model-routing`) with the system overview, the flow mapping, and the in-scope file list.
+Launch one investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet`, `effort: high` per `subagent-model-routing`) with the system overview, the flow mapping, and the in-scope file list.
 
 Prompt it to:
 - Check the code against every reliability category: graceful shutdown contract, gRPC production patterns, stability patterns, resource and context ownership, and stability anti-patterns. See [reference.md](reference.md).

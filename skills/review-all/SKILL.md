@@ -165,13 +165,13 @@ if [ -d "$REVIEW_DIR" ]; then REVIEW_DIR=".reviews/${REVIEW_DATE}-$(date +%H%M)"
 mkdir -p "$REVIEW_DIR"
 ```
 
-Then launch a `/discover-patterns` subagent (`subagent_type="generalPurpose"`, `model: opus` per `subagent-model-routing` — architecture-level pattern discovery) with the resolved scope and `REVIEW_DIR`, instructing it to write to `${REVIEW_DIR}/PATTERNS.md`. Pass `REVIEW_DIR` to review-code's prompt so its Conformance Check subagent reads `${REVIEW_DIR}/PATTERNS.md`. Other review subagents (security, reliability, database, documentation) can launch in parallel with this step since they don't depend on it; only review-code must wait for it to complete.
+Then launch a `/discover-patterns` subagent (`subagent_type="generalPurpose"`, `model: opus`, `effort: high` per `subagent-model-routing` — architecture-level pattern discovery) with the resolved scope and `REVIEW_DIR`, instructing it to write to `${REVIEW_DIR}/PATTERNS.md`. Pass `REVIEW_DIR` to review-code's prompt so its Conformance Check subagent reads `${REVIEW_DIR}/PATTERNS.md`. Other review subagents (security, reliability, database, documentation) can launch in parallel with this step since they don't depend on it; only review-code must wait for it to complete.
 
 ### 3. Launch review subagents in parallel
 
 **Print the dispatch table first**: one row per domain, marked `flag` (selected by any step 1 condition, including the DB import scan), `lens` (a REVIEW.md lens whose globs matched), or `model-added` (no flag selected it, and you add it with a stated reason, e.g. a deleted auth file whose content no flag can scan), with the files that triggered it. You MAY add domains; you MUST NOT drop a flag-selected one.
 
-Launch every applicable light review in one message using the Task tool; the harness limits overall concurrency. **Heavy reviews** build or run the project: `review-coverage` (test suite with coverage), and `review-security` when `include_deep_security` is set (CodeQL database build, capslock). Run at most 2 heavy reviews at a time and queue the rest, logging `heavy: start <name>` and `heavy: done <name>`. A failed heavy review also logs `heavy: done <name>` so its slot frees; record it under **Not checked**. Each subagent is `subagent_type="generalPurpose"`, `model: sonnet` (per `subagent-model-routing` — structured analysis with code-level findings).
+Launch every applicable light review in one message using the Task tool; the harness limits overall concurrency. **Heavy reviews** build or run the project: `review-coverage` (test suite with coverage), and `review-security` when `include_deep_security` is set (CodeQL database build, capslock). Run at most 2 heavy reviews at a time and queue the rest, logging `heavy: start <name>` and `heavy: done <name>`. A failed heavy review also logs `heavy: done <name>` so its slot frees; record it under **Not checked**. Each subagent is `subagent_type="generalPurpose"`, `model: sonnet`, `effort: high` (per `subagent-model-routing` — structured analysis with code-level findings).
 
 For each subagent, include in its prompt:
 - The finding contract from [reference-tracking.md § Finding header](reference-tracking.md#finding-header): one `FINDING |` header per finding (for table rows, in a fenced block right after each table, one per row in row order), and one `COVERAGE | file=<path> | status=<read-fully|skimmed|not-read>` row per file in its domain scope (step 1; in full-codebase scope, only files it opened). An empty domain scope emits no `COVERAGE` rows. Read each cited line before raising a finding. Drop what the code shows is not a defect; mark `conf=low` what you cannot confirm statically. Paste the fixed `rule_id` list.
@@ -195,9 +195,9 @@ For each subagent, include in its prompt:
   ```
   This is the **sole injection point** for the open-context block. The system overview from step 2 is **not** modified to carry it — keep step 2 focused on architecture, step 3's per-subagent prompt focused on reviewer-facing context.
 
-**Exception — the `Invariant adversary` subagent.** It receives only the resolved file list, `BASE_REF` and `BASE_COMMIT`, the diff, and the finding contract (a format, not a narrative). In full-codebase scope it receives the file list and the contract alone. Withhold the system overview, the PR title and body, `REVIEW.md` sections, the `Open work context` block, and every other subagent's findings. Those are narratives of what the change is meant to do; a reviewer handed one checks the code against it and inherits its blind spots. Launch it with `model: fable` per `subagent-model-routing` (adversarial enumeration where a miss is costly; a model different from the parent also weakens self-agreement). Its full prompt body and output template are in [reference-invariant-adversary.md](reference-invariant-adversary.md).
+**Exception — the `Invariant adversary` subagent.** It receives only the resolved file list, `BASE_REF` and `BASE_COMMIT`, the diff, and the finding contract (a format, not a narrative). In full-codebase scope it receives the file list and the contract alone. Withhold the system overview, the PR title and body, `REVIEW.md` sections, the `Open work context` block, and every other subagent's findings. Those are narratives of what the change is meant to do; a reviewer handed one checks the code against it and inherits its blind spots. Launch it with `model: fable`, `effort: high` per `subagent-model-routing` (adversarial enumeration where a miss is costly; a model different from the parent also weakens self-agreement). Its full prompt body and output template are in [reference-invariant-adversary.md](reference-invariant-adversary.md).
 
-**Exception — the `Trajectory` subagent.** Launch it with `model: fable` per `subagent-model-routing` (a tipping-point call with no rubric). Its findings concern the whole repository, not the resolved file list. Pass `BASE_REF`, `BASE_COMMIT`, and the diff, and state that it reads members the diff never touches. A third entrypoint is invisible to a reviewer scoped to changed files. Its output is advisory and MUST NOT request a change to the diff.
+**Exception — the `Trajectory` subagent.** Launch it with `model: fable`, `effort: high` per `subagent-model-routing` (a tipping-point call with no rubric). Its findings concern the whole repository, not the resolved file list. Pass `BASE_REF`, `BASE_COMMIT`, and the diff, and state that it reads members the diff never touches. A third entrypoint is invisible to a reviewer scoped to changed files. Its output is advisory and MUST NOT request a change to the diff.
 
 **Review subagents to launch:**
 
@@ -212,8 +212,8 @@ For each subagent, include in its prompt:
 | Infrastructure | review-infrastructure | `has_iac` |
 | CI | review-ci | `has_ci` |
 | Observability | review-observability | `has_code` |
-| Invariant adversary | [reference-invariant-adversary.md](reference-invariant-adversary.md) | `has_code` — `model: fable`, starved inputs (see above) |
-| Trajectory | review-trajectory | `has_code` and `has_changes` — `model: fable`, anti-scoped (see above) |
+| Invariant adversary | [reference-invariant-adversary.md](reference-invariant-adversary.md) | `has_code` — `model: fable`, `effort: high`, starved inputs (see above) |
+| Trajectory | review-trajectory | `has_code` and `has_changes` — `model: fable`, `effort: high`, anti-scoped (see above) |
 | API compatibility | review-api-compat | `has_api_specs` and `has_changes` |
 | Authoring | review-authoring | `has_authoring` |
 | Accessibility | review-accessibility | `has_ui` |
@@ -236,7 +236,7 @@ Each subagent should NOT write its own output file; it returns findings to this 
 
 Hand the summarizer the merged set, the coverage gaps, the raw reviewer output, and the Not-checked list: reviewers without `COVERAGE` rows, failed or empty subagents, unparseable or headerless findings, deleted paths, uncommitted changes, lens validation failures from 1b, step 1d skipped (empty keywords) or failed lookups, failed tools, and any queued heavy review that never started or failed. Severity, Blocking, and Conf come from the merged set; the raw output supplies finding text only and MUST NOT override demotion. The summarizer's semantic dedupe below is the fallback for overlapping findings with different `dkey`s; it combines them per item 5 and lists both `dkey`s.
 
-After all review subagents complete, launch a single summarization subagent (`subagent_type="generalPurpose"`, `model: opus` per `subagent-model-routing` — cross-cutting dedup and prioritization across all review domains) with the full findings from each review subagent. Pass `pr_url` so it can preserve and apply the [Finding link wrapping](#finding-link-wrapping) convention when rewriting tables. Pass `pr_body` so it can spot accepted-risk prose.
+After all review subagents complete, launch a single summarization subagent (`subagent_type="generalPurpose"`, `model: opus`, `effort: high` per `subagent-model-routing` — cross-cutting dedup and prioritization across all review domains) with the full findings from each review subagent. Pass `pr_url` so it can preserve and apply the [Finding link wrapping](#finding-link-wrapping) convention when rewriting tables. Pass `pr_body` so it can spot accepted-risk prose.
 
 Prompt it to:
 1. **Deduplicate** overlapping findings across all reviews. Common overlaps to watch for:

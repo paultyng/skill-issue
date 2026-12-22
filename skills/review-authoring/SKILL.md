@@ -46,7 +46,7 @@ Classify each file by type (hook config, subagent, command, skill, rule, setting
 
 ### 3. Review
 
-With more than ~10 in-scope files, launch one investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet` per `subagent-model-routing`) with the file list, inventory, and [reference.md](reference.md). Otherwise, or when already running as a subagent, review inline.
+With more than ~10 in-scope files, launch one investigation subagent (`subagent_type="generalPurpose"`, `model: sonnet`, `effort: high` per `subagent-model-routing`) with the file list, inventory, and [reference.md](reference.md). Otherwise, or when already running as a subagent, review inline.
 
 For each file:
 - Apply **every** check for its type in [reference.md](reference.md), plus the **All files** checks. The per-type checks are mandatory, not a menu.

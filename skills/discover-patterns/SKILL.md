@@ -20,7 +20,7 @@ Analyze a codebase to discover and document its implicit architectural and imple
 
 ### 2. Identify candidate patterns (Opus)
 
-Launch up to 4 concurrent subagents (`subagent_type="generalPurpose"`, `model: opus` per `subagent-model-routing` — architecture-level pattern recognition requires deep reasoning across the codebase), each covering a group of pattern categories from the taxonomy. Each subagent reads all relevant files and **identifies candidate patterns** with a signature the counting stage can apply mechanically.
+Launch up to 4 concurrent subagents (`subagent_type="generalPurpose"`, `model: opus`, `effort: high` per `subagent-model-routing` — architecture-level pattern recognition requires deep reasoning across the codebase), each covering a group of pattern categories from the taxonomy. Each subagent reads all relevant files and **identifies candidate patterns** with a signature the counting stage can apply mechanically.
 
 | Subagent | Categories | Requires |
 |---|---|---|
@@ -44,7 +44,7 @@ This stage does NOT compute confidence or gather exhaustive exemplars. Step 2.5 
 
 ### 2.5. Count occurrences per pattern (Haiku fan-out)
 
-For each candidate pattern from step 2, spawn an `Explore` subagent (`model: haiku` per `subagent-model-routing` — applying a known signature is mechanical). Run up to 4 concurrently; if more than 4 patterns, launch the first 4 and the rest after one completes.
+For each candidate pattern from step 2, spawn an `Explore` subagent (`model: haiku`, `effort: low` per `subagent-model-routing` — applying a known signature is mechanical). Run up to 4 concurrently; if more than 4 patterns, launch the first 4 and the rest after one completes.
 
 Each subagent receives (per `subagent-prompt-contract`):
 - **Goal**: apply the search signature to the scoped file list. Return match count, total relevant files, additional exemplars, counter-examples.

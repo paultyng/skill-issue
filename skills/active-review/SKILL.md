@@ -16,7 +16,7 @@ Mirror to `active-read`: the agent loads the context, the human stays in the loo
 Determine what's being reviewed and capture metadata.
 
 - Argument forms accepted: `<PR number>`, `<PR URL>`, `<branch>`, or nothing (default).
-- Default: current branch's PR (`gh pr view --json number,url,headRefOid,baseRefName,title,body,headRepository,headRepositoryOwner`). If no PR exists for the current branch, fall back to a branch-vs-base diff and skip the deep-link generation steps that require a PR.
+- Default: current branch's PR (`gh pr view --json number,url,headRefOid,baseRefName,title,body,headRepository,headRepositoryOwner,statusCheckRollup`). If no PR exists for the current branch, fall back to a branch-vs-base diff and skip the deep-link generation steps that require a PR.
 - Capture: `pr_url`, `pr_number`, `org` (from `headRepositoryOwner.login`), `repo` (from `headRepository.name`), `head_sha`, `base_ref`, `title`, `body` (PR description, may be empty).
 
 If a `<branch>` argument is given but no PR exists, ask the user once whether to (a) open a draft PR first, or (b) proceed branch-only without deep-links. Do not infer.
@@ -38,13 +38,26 @@ fi
 
 State the chosen path to the user in one line before proceeding: `reusing review from <sha>` or `running fresh review`.
 
-### 3. Run /review-all if needed
+### 3. Readiness bar
+
+Work not ready for human attention goes back to the author instead of being reviewed. Fail on any of:
+
+- Empty or template-only `body`.
+- Failing CI in `statusCheckRollup` with no explanation in `body`.
+- No `Test plan` heading (or equivalent checklist) in `body`.
+- Generated bulk `body` does not explain: files with a `Code generated` / `DO NOT EDIT` header, or lockfile churn, over half the diff lines (`gh pr diff <number>`).
+
+Branch-only mode (no PR): skip this step. There is no author to send back to.
+
+On fail, emit the `## Verdict: Send back` block (see Output template) and **stop**: no `/review-all`, no line comments. If the user then asks to review anyway, continue at step 4.
+
+### 4. Run /review-all if needed
 
 When `SUMMARY` is empty, invoke `/review-all` against the resolved scope. Pass `--focus "<area>"` through if the user supplied it. Wait for the artifact, then set `SUMMARY` to the resulting `.reviews/<date>/SUMMARY.md`.
 
 If `/review-all` errors or produces zero findings, **say so explicitly** and stop. Do not fabricate findings to fill the output.
 
-### 4. Fetch existing PR comments
+### 5. Fetch existing PR comments
 
 Always fetch the PR's inline review comments so findings can be tagged against what reviewers already said. Skip only in branch-only fallback mode (no PR).
 
@@ -55,7 +68,7 @@ gh api repos/$org/$repo/pulls/$pr_number/comments --paginate \
 
 Capture each comment's `author`, `path`, `line`, and `body`. Group by `path`.
 
-### 5. Assess coverage
+### 6. Assess coverage
 
 For each in-scope finding, look for existing comments on the same `path` at or near its line (same line, or within a few lines when the diff shifted). For each overlap, read the comment `body` and judge it against the finding's concern:
 
@@ -67,7 +80,7 @@ When several comments overlap one finding with different judgments, take the mos
 
 Coverage is a semantic judgment on the comment body, not a line-number match. Never drop a finding because a comment overlaps it; annotate and keep it (except under `--gap`, see Modes).
 
-### 6. Synthesize
+### 7. Synthesize
 
 Read `SUMMARY.md` and the PR metadata. Produce the output below.
 
@@ -89,7 +102,7 @@ For each in-scope **untracked** finding (severity filter applied — default `me
 - Build the line-level deep-link.
 - Write a terse paste-ready comment body — single sentence preferred, ≤2 sentences max. Imperative mood. No "consider…", "you might want to…", "I noticed…" hedging.
 - Tag with severity (`high` / `medium` / `low` / `nit`).
-- If an existing comment covers the finding (from step 5), append a trailing coverage note naming the author and the state: `· @<author> commented here — full; likely skip` or `· @<author> commented here — partial (<what's uncovered>); follow-up warranted`. For `partial`, rewrite the draft to target the uncovered aspect. Never suppress — the finding stays in its severity section. `unrelated` overlaps get no note.
+- If an existing comment covers the finding (from step 6), append a trailing coverage note naming the author and the state: `· @<author> commented here — full; likely skip` or `· @<author> commented here — partial (<what's uncovered>); follow-up warranted`. For `partial`, rewrite the draft to target the uncovered aspect. Never suppress — the finding stays in its severity section. `unrelated` overlaps get no note.
 - Carry over any `→ possibly overlaps: <ref>` annotation from `SUMMARY.md` as a trailing `(see also: <ref>)` note on the comment draft. Do not let weak overlap suppress the comment.
 
 When `--include-tracked` is set, also emit a `Tracked (already known)` section after the untracked drafts. Each row keeps its source badge (`[tracked: PR #N + JIRA …]`) so the human can decide whether to comment again or defer to the existing owner.
@@ -102,11 +115,21 @@ For the "Read these first" ranking, weight by:
 
 Rank no more than 5 files unless the user asks for more. The point is targeting, not enumeration.
 
-### 7. Present
+### 8. Present
 
 Emit the output template below inline. No file written. After presenting, **stop**. Do not offer to post the comments. Do not auto-advance to a follow-up step. The user drives next steps.
 
 ## Output template
+
+```markdown
+## Verdict: Send back
+<!-- Only when the readiness bar (step 3) fails; emit nothing else -->
+Failed:
+- <failed item, e.g. "no Test plan in body">
+
+Paste-ready comment:
+> <terse ask: author to review, clarify, shorten, or verify, naming the failed items>
+```
 
 ```markdown
 ## TL;DR
@@ -145,7 +168,7 @@ Recognize these arguments after the target (`/active-review <PR> --rereview`, et
 - **`--focus "<area>"`** — passed through to `/review-all` when a fresh run is needed. Ignored when reusing a fresh artifact (the focus was baked in at run time; re-run if the scope shifted).
 - **`--include-tracked`** — also emit the `Tracked (already known)` section after the untracked drafts. Default omits it (tracked items have owners; redirect the human's eyes to untracked).
 - **`--rereview`** — assumes a prior `SUMMARY.md` exists at an earlier SHA. Load both, and in the inline-comments section group findings as: **still present**, **addressed**, **new since last review**. Use this when the author has pushed updates.
-- **`--gap`** — narrow the drafts to the *remaining gap*: emit only findings that are **not fully covered** by an existing comment (findings with no comment, plus `partial` ones), hiding `full` ones. Coverage is assessed for every run (steps 4–5); this flag only changes what's emitted. Frame the output as "things you may have missed".
+- **`--gap`** — narrow the drafts to the *remaining gap*: emit only findings that are **not fully covered** by an existing comment (findings with no comment, plus `partial` ones), hiding `full` ones. Coverage is assessed for every run (steps 5–6); this flag only changes what's emitted. Frame the output as "things you may have missed".
 
 The flags compose: `--rereview --severity high` is "what's still broken at high severity since I last looked." `--rereview --gap` applies coverage within each rereview bucket (still present / addressed / new).
 
@@ -153,7 +176,7 @@ The flags compose: `--rereview --severity high` is "what's still broken at high 
 
 - **Never posts.** No `gh pr review`, no `gh api … POST`, no comment-creation MCP tools. Output is for the human to paste.
 - **Local only.** No telemetry. No external writes.
-- **No file output.** All three blocks render inline.
+- **No file output.** All blocks render inline.
 - **No fabrication.** If `SUMMARY.md` is empty or `/review-all` returns zero findings, say "no findings at <severity> floor" and stop. Do not invent placeholder concerns.
 - **Deep-links are required** when a PR URL exists. Plain `path:line` is acceptable only in branch-only fallback mode.
 
