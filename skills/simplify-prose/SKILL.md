@@ -27,6 +27,8 @@ The modal ladder, slop substitutions, and condition-before-command are shared wi
 4. **Leave untouchables exact** — code, identifiers, commands, quoted errors.
 5. **Run the self-check** before delivering. Not optional.
 
+When rewriting, keep the intended meaning. If a passage is ambiguous, flag it for the author with the possible readings. Do not pick one.
+
 When asked to CHECK text instead of writing it, report each violation as: the offending text, the problem, a compliant rewrite. Use `references/checklist.md` for the searchable pass.
 
 ## Classify first
@@ -55,6 +57,10 @@ Do not mix the two in one passage. A "Getting started" section is procedural. An
 **Complete grammar.** This is the anti-terseness rule and the line against telegraph style. Keep articles (the/a/an), keep "that" after "make sure", expand contractions. STE is short sentences with *full* grammar, not telegram: "Ensure file exists before running" → "Make sure that the file exists before you run the command."
 
 **One word, one meaning.** Pick one term per concept and hold it for the whole document. Collapse rotations: check/verify/confirm/validate → one; config/settings/options → one; run/execute/invoke → one. See `references/substitutions.md`.
+
+**Abbreviations.** Spell out on first use, then the short form in parentheses: "certificate authority (CA)". Use the short form after that. Skip universally known ones (HTTP, TCP, URL).
+
+**Positive and neutral wording.** No double negatives: "not unlike" → "like". Use neutral terms (NIST IR 8366): allowlist/denylist, primary/replica. Untouchables still win: quote an existing identifier exactly.
 
 **Slop → plain.** Delete or replace filler that carries no fact (leverage, utilize, robust, seamlessly, "in order to", "it is worth noting"). Full table in `references/substitutions.md`.
 
@@ -111,3 +117,5 @@ This skill is an unofficial aid. It is not affiliated with or endorsed by ASD or
 ## Sources
 
 Rules and examples adapted from the [SimpleEnglish](https://github.com/AminBlg/SimpleEnglish) skill by AminBlg, used under the [MIT License](https://github.com/AminBlg/SimpleEnglish/blob/main/LICENSE) (Copyright (c) 2026 AminBlg). SimpleEnglish paraphrases ASD-STE100 Issue 9; the official standard (with the ~900-word approved dictionary, not reproduced here) is a free download at asd-ste100.org.
+
+Abbreviation, meaning-preservation, double-negative, and neutral-term rules follow the RFC Series style policy: [RFC 7322](https://www.rfc-editor.org/rfc/rfc7322.html) §2 and §3.6, the [RFC Editor style guide](https://www.rfc-editor.org/styleguide/part2/), and the [IESG statement on inclusive language](https://datatracker.ietf.org/doc/statement-iesg-iesg-statement-on-inclusive-language-20210511) (which points to NIST IR 8366).

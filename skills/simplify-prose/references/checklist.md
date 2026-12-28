@@ -18,6 +18,9 @@ Search the draft for each pattern. Every hit outside code blocks and quoted text
 | `e.g.`, `i.e.`, `etc.` | Latin abbreviation | "for example", "that is", name the items. |
 | `simply`, `easily`, `seamlessly`, `robust` | Filler (no fact) | Delete. |
 | ` if `, ` when ` (mid-sentence) | Trailing condition | Move to the start of the sentence, add a comma. |
+| `not un`, `not without`, `not disable` | Double negative | State it positively: "not unlike" → "like", "do not disable" → "keep enabled". |
+| `whitelist`, `blacklist`, `master`, `slave` | Non-neutral term | allowlist, denylist, primary or main, replica. Keep existing identifiers exact. |
+| An abbreviation's first use | Undefined abbreviation | Spell it out, then the short form in parentheses. Skip universally known ones (HTTP, TCP, URL). |
 
 ## Countable checks
 
