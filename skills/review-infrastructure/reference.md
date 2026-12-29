@@ -89,6 +89,7 @@ Reference sources:
 
 **Base image:**
 - Base image is pinned by digest (`FROM debian:bookworm@sha256:...`) or at minimum an immutable tag with a major+minor (never `latest`)
+- A `golang:<version>` base image targets a supported Go release. An unsupported release is HIGH, an old patch MEDIUM. Rules and feed: [review-security § Supported Go release](../review-security/reference.md#supported-go-release).
 - Use minimal base images (`distroless`, `alpine`, `chainguard`) when the workload doesn't need a full OS
 - Multi-stage builds: `FROM ... AS build` then `FROM <minimal> AS final` copies only the artifact
 

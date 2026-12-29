@@ -85,6 +85,7 @@ Reference sources:
 
 **Runner OS pinning:**
 - `runs-on:` uses pinned versions (`ubuntu-22.04`, not `ubuntu-latest`). `latest` rolls forward and can change tool versions unpredictably.
+- `actions/setup-go` `go-version` targets a supported Go release. An unsupported release is HIGH, an old patch MEDIUM. Rules and feed: [review-security § Supported Go release](../review-security/reference.md#supported-go-release).
 
 ## GitHub Actions: caching
 
