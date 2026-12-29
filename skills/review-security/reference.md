@@ -5,6 +5,7 @@ Prompt bodies for each security analysis framework. The SKILL.md workflow refere
 ## Contents
 - [STRIDE Threat Model](#stride-threat-model)
 - [OWASP Top 10](#owasp-top-10)
+  - [Supported Go release](#supported-go-release)
   - [Post-quantum key exchange](#post-quantum-key-exchange)
   - [Crypto agility](#crypto-agility)
 - [Automated Security Scanning](#automated-security-scanning)
@@ -90,6 +91,31 @@ Boundaries past reviews skipped. Check each one is covered before returning.
 - CI action versions: are GitHub Actions / CI steps pinned to SHA or tag?
 - Container image tags: are base images pinned to digest?
 - Vulnerability scanning: is dependency scanning configured?
+
+#### Supported Go release
+
+Go supports each release until two newer releases ship (<https://go.dev/doc/devel/release#policy>). Derive the supported set at review time. Versions MUST NOT be hard-coded in a finding rule.
+
+```sh
+curl -fsS 'https://go.dev/dl/?mode=json' | jq -r '.[].version'   # e.g. go1.27.5, go1.26.12
+```
+
+Without `include=all`, the feed lists only supported releases, one entry per release line, at its latest patch. A release line (`go1.27`) is supported when it appears there.
+
+Check each Go version the build uses:
+
+- `go.mod`: the `go` directive and the `toolchain` line.
+- Dockerfile `FROM golang:<version>` (also `review-infrastructure`).
+- CI `actions/setup-go` `go-version` (also `review-ci`).
+
+Severity:
+
+- HIGH: the release line is not in the feed. It gets no security fixes. Fix: move to a supported line.
+- MEDIUM: a `toolchain` line, image tag, or CI pin on a supported line but below the feed's patch.
+- The `go` directive is a minimum, so only its line counts: `go 1.26.0` on a supported line is not a finding, `go 1.25.0` on an unsupported line is HIGH.
+- Not a finding: `stable` / `oldstable` in `setup-go`, or a pin with no patch (`golang:1.27`, `go-version: '1.26'`). Digest pinning is a separate check.
+- A `go` directive below 1.24 also trips [Post-quantum key exchange](#post-quantum-key-exchange). Report one finding that cites both.
+- If the feed is unreachable, report "supported Go set unknown" under Tool Availability. Do not guess.
 
 ### A04 — Cryptographic Failures
 

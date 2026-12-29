@@ -62,6 +62,7 @@ Prompt the subagent to:
 Prompt the subagent to run automated security scanning tools via Shell and report findings with `SEC-` prefixed IDs. In each command below, replace `./...` with the resolved package paths when scope is narrowed (e.g. `./internal/auth/...`). Use `./...` only for full-codebase scope.
 - **gosec**: `go run github.com/securego/gosec/v2/cmd/gosec@latest -fmt json -quiet ./...`. Parse JSON output for security findings. Map each gosec rule to the relevant STRIDE/OWASP category.
 - **govulncheck**: `go run golang.org/x/vuln/cmd/govulncheck@latest ./...`. Report known CVEs in dependencies, filtered to actually-called functions via the call graph.
+- **Go release support**: when `go.mod`, a `golang:` image, or a `setup-go` pin is in scope, apply [reference.md § Supported Go release](reference.md#supported-go-release). Fetch the supported set from the feed; never hard-code versions.
 - **bearer** (dataflow SAST): if `bearer` is on PATH, run `bearer scan --quiet --format json --output bearer.json .`. Parses dataflow for injection sinks and sensitive-data tracking. If not installed, skip and note in Tool Availability. Treat as the dataflow-flavored complement to gosec's pattern matching.
 - **capslock** (capability snapshot): if `capslock` is on PATH, run `capslock -output=json ./...`. Surface the top high-signal capabilities only — do **not** dump the full report inline. Specifically flag:
   - `CAPABILITY_ARBITRARY_EXECUTION` (any presence)
