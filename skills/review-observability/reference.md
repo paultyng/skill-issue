@@ -15,6 +15,7 @@ Reference sources:
 - [Tracing](#tracing)
 - [Correlation across signals](#correlation-across-signals)
 - [Configuration and pipeline](#configuration-and-pipeline)
+- [Security audit logs](#security-audit-logs)
 
 ## Logging
 
@@ -145,3 +146,14 @@ The pillars only pay off when you can pivot from one to another.
 
 **Resource attributes:**
 - `service.name`, `service.version`, `service.namespace`, `deployment.environment`, `k8s.pod.name`, `k8s.namespace.name` set as resource attributes (per-process, not per-signal). Set once via the SDK config; don't repeat per span/metric/log.
+
+## Security audit logs
+
+Security events are authentication, authorization decisions, privilege and role changes, credential changes, key-store access, and security config changes.
+
+- MEDIUM: audit events without the fields actor, action, resource, outcome, UTC timestamp, and correlation ID.
+- MEDIUM: audit logs that the service writing them can modify or delete. They are append-only or tamper-evident (separate sink, write-only credentials, object lock, hash chain).
+- MEDIUM: key-store or secret-manager reads not logged.
+- Audit logs follow the sensitive-data rules in [Logging](#logging); log the key ID, never the key.
+
+Sources: [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html), [NIST SP 800-92](https://csrc.nist.gov/pubs/sp/800/92/final).

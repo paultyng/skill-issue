@@ -44,6 +44,7 @@ Prompt it to:
   - Metrics sufficiency and cardinality
   - Tracing sufficiency and propagation
   - Correlation across signals
+  - Security audit logs
 - Identify gaps: RPC handlers without spans, error paths without log entries, hot loops emitting per-iteration metrics, unbounded label values.
 - For each finding, search nearby code for existing tracking (TODO/FIXME/HACK).
 - Return findings using the **observability findings** template.
