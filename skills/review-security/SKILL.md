@@ -52,7 +52,7 @@ The subagent returns the **per-category findings** template with S/T/R/I/D/E pre
 Prompt the subagent to:
 - Read all in-scope source and config files.
 - Analyze against all 10 OWASP categories A01–A10 (see [reference.md](reference.md)).
-- Under A04, apply [Post-quantum key exchange](reference.md#post-quantum-key-exchange) and [Crypto agility](reference.md#crypto-agility). Severities per the reference.
+- Under A04, apply [Post-quantum key exchange](reference.md#post-quantum-key-exchange) and [Crypto agility](reference.md#crypto-agility), [Weak primitives](reference.md#weak-primitives), [TLS minimums](reference.md#tls-minimums), and [Key management](reference.md#key-management). Severities per the reference.
 - For each finding, search nearby code and project documentation for existing TODOs or notes.
 - Return findings using the **per-category findings** template with A01–A10 prefixes.
 - Every finding must include specific file paths, line numbers or function names, a severity rating, and tracking status.

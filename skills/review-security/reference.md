@@ -8,6 +8,9 @@ Prompt bodies for each security analysis framework. The SKILL.md workflow refere
   - [Supported Go release](#supported-go-release)
   - [Post-quantum key exchange](#post-quantum-key-exchange)
   - [Crypto agility](#crypto-agility)
+  - [Weak primitives](#weak-primitives)
+  - [TLS minimums](#tls-minimums)
+  - [Key management](#key-management)
 - [Automated Security Scanning](#automated-security-scanning)
 
 ## STRIDE Threat Model
@@ -82,7 +85,7 @@ Boundaries past reviews skipped. Check each one is covered before returning.
 - Secret handling: environment variables, config files, rotation
 - Raw credentials do not cross a serialization boundary (logs, errors, RPC payloads, caches) unredacted
 - Secrets are zeroed or released on success, failure, and cancellation paths
-- TLS configuration and certificate management
+- TLS configuration and certificate management; protocol and cipher floors per [TLS minimums](#tls-minimums)
 - HTTP security headers (if applicable)
 
 ### A03 — Software Supply Chain Failures
@@ -165,6 +168,41 @@ Assume key and algorithm rotation is near-term, not hypothetical. A missing head
 - Long-lived data prefers larger symmetric margins: AES-256-GCM, SHA-384.
 
 Sources: [NIST CSWP 39](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final), [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final), [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final).
+
+#### Weak primitives
+
+- HIGH: MD5 or SHA-1 for a security purpose (signatures, integrity of untrusted data, password hashing, token derivation). Exception: HMAC-SHA-1 is still approved; note it as LOW for migration.
+- HIGH: DES, 3DES, RC4, Blowfish, or ECB mode for any data.
+- HIGH: unauthenticated CBC or CTR (no MAC, or MAC-then-encrypt). Prefer an AEAD: AES-GCM, ChaCha20-Poly1305.
+- HIGH: RSA or DH below 2048 bits; ECC below 256 bits.
+- 256-bit ECC (P-256, X25519, Ed25519, secp256k1): HIGH when the protocol, peer, or platform supports a larger curve (P-384 or larger); LOW when it is the only option. Its effective strength may fall short of 128 bits. Hybrid PQ groups follow [Post-quantum key exchange](#post-quantum-key-exchange), not this bullet.
+- HIGH: hand-rolled crypto (custom ciphers, padding, MAC constructions, or random number generators) where a vetted library exists.
+- HIGH: a non-CSPRNG (`math/rand`, `Math.random`, `random`) for keys, tokens, nonces, or salts. Use `crypto/rand`, `crypto.getRandomValues`, `secrets`.
+- HIGH: passwords stored with a fast hash, or with a KDF below these minimums: Argon2id m=19 MiB, t=2, p=1; scrypt N=2^17, r=8, p=1; bcrypt cost 10; PBKDF2-HMAC-SHA256 600,000 iterations.
+- Not a finding: MD5 or SHA-1 as a non-security checksum, cache key, or content ID (for example git object IDs).
+
+Sources: [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html), [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [NIST SP 800-131A](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final).
+
+#### TLS minimums
+
+Applies to code (for example Go `tls.Config`) and to config (load balancer policies, nginx, Envoy, ingress). `review-infrastructure` points here.
+
+- HIGH: TLS 1.0, 1.1, or any SSL version enabled (`MinVersion: tls.VersionTLS10`, `ssl_protocols TLSv1 ...`, a legacy load balancer policy). TLS 1.2 is the floor; prefer 1.3.
+- HIGH: NULL, anonymous, EXPORT, RC4, or 3DES cipher suites allowed. Judge an alias (`HIGH`, `DEFAULT`) by its expansion: `openssl ciphers -v '<string>'`.
+- HIGH: a database client connection that can fall back to plaintext: Postgres `sslmode` `disable`, `allow`, or `prefer`; MySQL `tls=false` or `preferred`; the same in a connection string or driver option.
+- MEDIUM: database TLS without server verification (Postgres `sslmode=require`). Target is `verify-full`.
+- HIGH: a load balancer or gateway terminates TLS and forwards plaintext to the backend, unless a mesh with mTLS covers that hop.
+- Not a finding: Go `MinVersion` left zero. The default minimum is TLS 1.2.
+
+Sources: [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325) (BCP 195), [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996), [PostgreSQL SSL modes](https://www.postgresql.org/docs/current/libpq-ssl.html#LIBPQ-SSL-PROTECTION).
+
+#### Key management
+
+- HIGH: key material stored with the data or backups it protects (same table, bucket, repo, or backup set). Only key IDs sit beside data.
+- HIGH: production keys reachable from dev or test config. Each environment has its own key hierarchy.
+- MEDIUM: no defined rotation, revocation, or destruction for a key the project owns, or no inventory of those keys. Record format belongs to [Crypto agility](#crypto-agility).
+
+Sources: [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final), [OWASP Key Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html).
 
 ### A05 — Injection
 
