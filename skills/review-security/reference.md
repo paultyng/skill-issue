@@ -11,6 +11,12 @@ Prompt bodies for each security analysis framework. The SKILL.md workflow refere
   - [Weak primitives](#weak-primitives)
   - [TLS minimums](#tls-minimums)
   - [Key management](#key-management)
+  - [Content Security Policy and SRI](#content-security-policy-and-sri)
+  - [Input limits and uploads](#input-limits-and-uploads)
+  - [Security toggles](#security-toggles)
+  - [Central authentication](#central-authentication)
+  - [Session lifecycle](#session-lifecycle)
+  - [Error responses](#error-responses)
 - [Automated Security Scanning](#automated-security-scanning)
 
 ## STRIDE Threat Model
@@ -87,6 +93,13 @@ Boundaries past reviews skipped. Check each one is covered before returning.
 - Secrets are zeroed or released on success, failure, and cancellation paths
 - TLS configuration and certificate management; protocol and cipher floors per [TLS minimums](#tls-minimums)
 - HTTP security headers (if applicable)
+
+#### Content Security Policy and SRI
+
+- MEDIUM: a CSP that allows `'unsafe-inline'` or `'unsafe-eval'` for scripts, or no CSP on an HTML-serving app. Use nonces or hashes.
+- MEDIUM: a third-party script or stylesheet loaded without `integrity` (SRI). Self-host by default; SRI is the fallback.
+
+Sources: [OWASP CSP Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html), [W3C SRI](https://www.w3.org/TR/SRI/).
 
 ### A03 — Software Supply Chain Failures
 
@@ -212,6 +225,14 @@ Sources: [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/fin
 - Command execution: no shell injection vectors
 - Insecure deserialization of untrusted input (gob, pickle, YAML with arbitrary types, polymorphic JSON)
 
+#### Input limits and uploads
+
+- MEDIUM: an upload whose type is trusted from the extension or client `Content-Type` instead of the content (magic bytes), or with no size cap.
+- MEDIUM: no request body size limit (Go `http.MaxBytesReader`, a proxy `client_max_body_size`), or no nesting and array length limits on parsed input.
+- MEDIUM: a JSON endpoint that accepts any `Content-Type`, or silently accepts unknown fields where the schema is closed (Go `DisallowUnknownFields`).
+
+Sources: [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html), [OWASP API4:2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/).
+
 ### A06 — Insecure Design
 
 - Replay prevention: JTI tracking, nonce enforcement, idempotency keys
@@ -219,12 +240,34 @@ Sources: [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/fin
 - Single points of failure: is a single URL, key, or config a hard dependency?
 - Fail-open vs. fail-closed: what happens when a dependency is unavailable?
 
+#### Security toggles
+
+- MEDIUM: a feature flag or config value that disables or weakens a security control (auth bypass, verification off, rate limit off) without restricted write access, an audit trail, and review of changes.
+- MEDIUM: a stale security toggle (fully rolled out, or never set) left in code. Remove it.
+
 ### A07 — Authentication Failures
 
 - Unauthenticated endpoints: are any endpoints unintentionally open?
 - Failed authentication tracking: lockout, logging, alerting
 - Token validation: issuer, audience, expiration, algorithm pinning
 - Session management: secure cookie flags, session fixation
+
+#### Central authentication
+
+- HIGH: authentication enforced per handler instead of centrally (middleware, interceptor, gateway) with default deny. Anonymous routes come from a reviewed allowlist.
+- HIGH: a route the central check does not cover: registered before the middleware, on a separate mux or listener, or added to the anonymous allowlist in the same diff without stated review. A new route behind the central check is not a finding.
+- HIGH: API keys or tokens in a URL query string. They land in logs, history, and `Referer`.
+- MEDIUM: auth failure messages that reveal which part failed (unknown user vs. wrong password, locked account).
+
+Source: [OWASP API2:2023](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/).
+
+#### Session lifecycle
+
+- MEDIUM: sessions not invalidated server-side on logout, password change, or MFA reset (deleting the cookie is not invalidation).
+- MEDIUM: no idle timeout and no absolute timeout.
+- MEDIUM: sensitive operations (credential change, payment, account deletion) without step-up re-authentication.
+
+Source: [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
 
 ### A08 — Software or Data Integrity Failures
 
@@ -239,6 +282,7 @@ Sources: [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/fin
 - Request logging: are requests logged with sufficient context?
 - Alerting: are anomalous patterns (failed auth spikes, privilege escalation) alertable?
 - Log retention and accessibility
+- Audit log structure and integrity: [review-observability § Security audit logs](../review-observability/reference.md#security-audit-logs)
 
 ### A10 — Mishandling of Exceptional Conditions
 
@@ -246,6 +290,12 @@ Sources: [NIST SP 800-57 Part 1](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/fin
 - Silent error swallowing: are errors ignored without logging?
 - Shutdown behavior: bounded context, in-flight request draining
 - Fallback behavior: what happens when parsing, validation, or external calls fail?
+
+#### Error responses
+
+- MEDIUM: stack traces, debug output, framework default error pages, or raw internal error strings returned to clients in production. Return a generic body with a correlation ID; log the detail server-side.
+
+Source: [OWASP Error Handling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html).
 
 ---
 

@@ -64,6 +64,12 @@ Reference sources:
 - `with:` inputs to external actions should not pass secrets unnecessarily. If only one step needs `${{ secrets.X }}`, scope it there.
 - Docker-container actions (`uses: docker://...`) pull mutable images unless the image is digest-pinned (`docker://image@sha256:...`).
 
+**Dependency and artifact integrity:**
+- MEDIUM: no committed lockfile, or CI installs without frozen mode (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --immutable`, `pip install --require-hashes`, `cargo build --locked`). Go's `go.sum` is verified by default.
+- MEDIUM: lockfile changes not covered by review (CODEOWNERS on lockfiles, or a dependency-review step).
+- MEDIUM: release builds without an SBOM (CycloneDX or SPDX) or without provenance (SLSA attestation, signature); deploy steps that do not verify the provenance or signature before rollout.
+- Sources: [SLSA](https://slsa.dev/spec/v1.0/), [CycloneDX](https://cyclonedx.org/).
+
 ## GitHub Actions: secrets and credentials
 
 **Surface area:**
