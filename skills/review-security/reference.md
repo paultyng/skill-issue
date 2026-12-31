@@ -174,7 +174,8 @@ Sources: [NIST CSWP 39](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-f
 - HIGH: MD5 or SHA-1 for a security purpose (signatures, integrity of untrusted data, password hashing, token derivation). Exception: HMAC-SHA-1 is still approved; note it as LOW for migration.
 - HIGH: DES, 3DES, RC4, Blowfish, or ECB mode for any data.
 - HIGH: unauthenticated CBC or CTR (no MAC, or MAC-then-encrypt). Prefer an AEAD: AES-GCM, ChaCha20-Poly1305.
-- HIGH: RSA or DH below 2048 bits; ECC below 224 bits.
+- HIGH: RSA or DH below 2048 bits; ECC below 256 bits.
+- 256-bit ECC (P-256, X25519, Ed25519, secp256k1): HIGH when the protocol, peer, or platform supports a larger curve (P-384 or larger); LOW when it is the only option. Its effective strength may fall short of 128 bits. Hybrid PQ groups follow [Post-quantum key exchange](#post-quantum-key-exchange), not this bullet.
 - HIGH: hand-rolled crypto (custom ciphers, padding, MAC constructions, or random number generators) where a vetted library exists.
 - HIGH: a non-CSPRNG (`math/rand`, `Math.random`, `random`) for keys, tokens, nonces, or salts. Use `crypto/rand`, `crypto.getRandomValues`, `secrets`.
 - HIGH: passwords stored with a fast hash, or with a KDF below these minimums: Argon2id m=19 MiB, t=2, p=1; scrypt N=2^17, r=8, p=1; bcrypt cost 10; PBKDF2-HMAC-SHA256 600,000 iterations.
