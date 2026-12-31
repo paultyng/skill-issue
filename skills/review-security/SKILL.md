@@ -31,11 +31,11 @@ Produce a brief architecture summary covering:
 
 Determine which subagents are applicable based on the scoped files:
 - **STRIDE Threat Model**: applicable if code files (`.go`, `.rs`, `.ts`, `.tsx`, `.js`, `.jsx`, `.swift`, `.kt`, `.kts`, `.py`, `.rb`) or infrastructure files (Dockerfiles, k8s manifests, Terraform, CI configs, TLS and SSH configs such as `nginx.conf`, `haproxy.cfg`, `sshd_config`, `ssh_config`) exist in scope
-- **OWASP Top 10 Analysis**: applicable if code files or infrastructure files (as listed above) exist in scope
+- **OWASP Top 10 Analysis**: applicable if code files, infrastructure files (as listed above), or GraphQL schema files (`*.graphql`, `*.gql`, `*.graphqls`) exist in scope
 - **Security Static Analysis**: applicable if `.go` files exist in scope
 - **Dependency Evaluation**: applicable if a dependency manifest (`go.mod`, `package.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `Gemfile`, `mix.exs`, `composer.json`) changed in scope. Diff the manifest for added/bumped dependencies and invoke `evaluate-dependency` in **review mode** per dependency — this covers license, maintenance, tenure, and capability surface that `govulncheck` (a CVE scan of called functions) does not. Dedupe the vuln portion against `govulncheck` output in step 4.
 
-If only non-code files (e.g. `.md`, images) are in scope, and no TLS or SSH config is among them, skip all subagents and report that no security-relevant code was found.
+If only non-code files (e.g. `.md`, images) are in scope, and no TLS or SSH config or GraphQL schema is among them, skip all subagents and report that no security-relevant code was found.
 
 Launch applicable investigation subagents concurrently using the Task tool. Each receives the system overview and list of in-scope files as context.
 
@@ -53,6 +53,7 @@ Prompt the subagent to:
 - Read all in-scope source and config files.
 - Analyze against all 10 OWASP categories A01–A10 (see [reference.md](reference.md)).
 - Apply every `####` subsection under each category (for example A04 Post-quantum key exchange, A07 Central authentication). Severities per the reference.
+- When GraphQL is in scope (schema files or a GraphQL server library), also apply [reference-graphql.md](reference-graphql.md).
 - For each finding, search nearby code and project documentation for existing TODOs or notes.
 - Return findings using the **per-category findings** template with A01–A10 prefixes.
 - Every finding must include specific file paths, line numbers or function names, a severity rating, and tracking status.

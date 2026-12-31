@@ -40,7 +40,7 @@ Orchestrate all domain-specific review skills as parallel subagents, then consol
   - `include_performance`: true when the user explicitly asks for performance, perf, benchmark, profiling, pprof, hot-path, or latency review alongside the comprehensive request. Default false. Never auto-enable from file types.
   - `include_deep_security`: true when the user explicitly asks for a deep / thorough security review, "CodeQL", "capability audit", "supply-chain audit", or otherwise signals willingness to pay the multi-minute cost of CodeQL database builds and capslock VTA. Default false. Standard `review-security` still runs without this flag; the flag only enables the deep static-analysis tier. Never auto-enable from file types.
 - **Determine which review types are applicable** using the flags above:
-  - **review-security**: applicable if `has_code` or `has_infra`
+  - **review-security**: applicable if `has_code` or `has_infra`, or a GraphQL schema (`*.graphql`, `*.gql`, `*.graphqls`) is in scope
   - **review-reliability**: applicable if `has_code` or `has_iac`
   - **review-code**: applicable if `has_code` or `has_proto`
   - **review-database**: applicable if `has_sql`, or database-interacting code exists (check imports for DB drivers like `pgx`, `pq`, `database/sql`, `sqlx`, `diesel`, `sqlalchemy`, etc.)
@@ -203,7 +203,7 @@ For each subagent, include in its prompt:
 
 | Subagent | Skill | Condition |
 |----------|-------|-----------|
-| Security | review-security | `has_code` or `has_infra` (pass `include_deep_security` to enable CodeQL + capslock VTA) |
+| Security | review-security | `has_code`, `has_infra`, or a GraphQL schema (pass `include_deep_security` to enable CodeQL + capslock VTA) |
 | Reliability | review-reliability | `has_code` or `has_iac` |
 | Code | review-code | `has_code` or `has_proto` |
 | Database | review-database | `has_sql` or DB code in scope |
