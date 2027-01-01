@@ -5,6 +5,7 @@ Prompt bodies for each security analysis framework. The SKILL.md workflow refere
 ## Contents
 - [STRIDE Threat Model](#stride-threat-model)
 - [OWASP Top 10](#owasp-top-10)
+  - [MCP servers](#mcp-servers)
   - [Supported Go release](#supported-go-release)
   - [Post-quantum key exchange](#post-quantum-key-exchange)
   - [Crypto agility](#crypto-agility)
@@ -84,6 +85,20 @@ Boundaries past reviews skipped. Check each one is covered before returning.
 - Secondary or delegated auth paths call the same eligibility check as the direct path; a check that only logs is a bypass
 - A scoped or derived credential is a distinct type, cannot reach its parent's root, and does not outlive its parent
 - A new deny rule preserves existing explicit exemptions
+
+#### MCP servers
+
+Applies to code or config that serves MCP tools, including gateways and aggregators.
+
+- HIGH: the server accepts tokens not issued for it: no audience check, or an audience shared with the ordinary API, so any API token works. Give the MCP surface its own canonical resource URI and audience (RFC 8707), published in Protected Resource Metadata (RFC 9728). That separation is the opt-in; an extra scope is the fallback only where the audience cannot be separated.
+- HIGH: token passthrough: the server forwards the client's token to an upstream API. Get an upstream token by token exchange (RFC 8693) with the upstream audience and narrower scopes, or call in-process with the method's scope checks re-applied.
+- HIGH: an aggregator whose combined tool set gives one session private-data tools, untrusted-content tools, and an outbound tool, even when each backend alone is safe. Assess the [lethal trifecta](../review-authoring/reference.md#agent-capability-composition) on the aggregate.
+- HIGH: per-tool authorization lost at an aggregator (every backend tool reachable once the session is authenticated). Default deny, with a per-tool allow.
+- MEDIUM: tool names not namespaced per backend, so one backend can shadow another's tool.
+- MEDIUM: audit records at the aggregator or backend that drop the user or the agent identity.
+- MEDIUM: no Protected Resource Metadata, or 403 responses without the required scopes (`insufficient_scope`).
+
+Sources: [MCP authorization](https://modelcontextprotocol.io/specification/draft/basic/authorization), [MCP security best practices](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices), [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707), [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728), [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693).
 
 ### A02 — Security Misconfiguration
 
