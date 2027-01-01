@@ -1,6 +1,6 @@
 ---
 name: push-and-watch
-description: Push local commits to the remote, ensure a draft PR exists, and monitor the GitHub Actions run until completion. Use when the user says "push and watch", "push it", or asks to push and monitor CI.
+description: Use when the user says "push and watch", "push it", or asks to push commits and monitor the CI run.
 ---
 
 # Push and Watch

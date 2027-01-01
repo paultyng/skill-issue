@@ -28,6 +28,13 @@ You MUST re-read the file immediately before any of these actions:
 
 When an action conflicts with a line in the file, do not act. Ask the user.
 
+## Long sessions
+
+When the session re-reads files it already read, or forgets decisions already made:
+
+- Write a short brief: the goal, key file paths, decisions made.
+- Suggest `/compact`, or a fresh session started from the brief. Do not reprocess the whole history.
+
 ## See also
 
 - `no-post-without-confirmation`: approval of drafts. This rule keeps the approval decisions alive after compaction.

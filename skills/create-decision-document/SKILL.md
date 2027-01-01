@@ -1,6 +1,6 @@
 ---
 name: create-decision-document
-description: Create or update a Notion decision document with a structured options/pros/cons/recommendation template. Use when the user asks to create a decision doc, design doc, evaluation doc, or comparison in Notion.
+description: Use when the user asks to create or update a decision doc, design doc, evaluation doc, or options/pros/cons comparison in Notion.
 ---
 
 # Create Decision Document

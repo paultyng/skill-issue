@@ -1,6 +1,6 @@
 ---
 name: fix-pr-conflict
-description: Resolve merge conflicts on a pull request by rebasing onto the base branch. Use when a PR is not mergeable, has merge conflicts, or the user asks to fix conflicts on a PR.
+description: Use when a PR is not mergeable, has merge conflicts, or the user asks to fix conflicts on a PR.
 ---
 
 # Fix PR Conflict

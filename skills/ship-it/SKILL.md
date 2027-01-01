@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: End-to-end shipping workflow. Formats, lints, tests, creates a changelog entry, commits with conventional commits, pushes, updates PR description, and suggests reviewers. Use when the user says "ship it", "commit and push", "fmt lint test commit push", or similar shipping commands.
+description: Use when the user says "ship it", "commit and push", "fmt lint test commit push", or similar end-to-end shipping commands.
 ---
 
 # Ship It

@@ -1,6 +1,6 @@
 ---
 name: ci-debug-loop
-description: Watch a GitHub Actions CI run, diagnose failures from logs, apply fixes, re-push, and repeat until green or escalate. Use when CI is failing and the user wants to debug and fix it iteratively, or says "fix CI", "debug the build", or similar.
+description: Use when CI is failing and the user wants to debug and fix it iteratively, or says "fix CI", "debug the build", or similar.
 ---
 
 # CI Debug Loop
