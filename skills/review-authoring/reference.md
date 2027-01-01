@@ -10,6 +10,7 @@ Per-file-type checks for `review-authoring`. Each line: defect → fix, with the
 - [Skills](#skills) (`SKILL.md` and bundled scripts)
 - [MCP config](#mcp-config) (`.mcp.json`, `mcpServers` in plugin manifests)
 - [Plugin manifests](#plugin-manifests) (`plugin.json`, `marketplace.json`)
+- [Agent capability composition](#agent-capability-composition) (the tool set one agent or session can reach)
 - [All files](#all-files) (includes rules, `CLAUDE.md`, `AGENTS.md`)
 - [Style](#style)
 - [Sources](#sources)
@@ -75,6 +76,10 @@ Frontmatter reference: subagents take `name`, `description`, `tools`, `model`, `
 - Server with filesystem, shell, or database write scope broader than the project needs (root `/`, `$HOME`, admin DB role) → restrict roots and credentials to least privilege. `excessive-agency` (P1)
 - Remote server over plain `http://` (non-localhost) → `https://`. `CWE-319` (P2)
 - Project-scoped server the team did not intend to share (personal tooling in committed `.mcp.json`) → move to user or local scope. `mcp-scope` (P2)
+- Client config that hands an MCP server a general-purpose API token or personal access token, rather than one issued for that MCP server (its own audience) → use a token issued for the MCP server. `mcp-token-reuse` (P1)
+- One server or credential that carries both read and write (or admin) scope where the provider offers a narrower one → split read and write into separate servers or credentials; grant write only where a task needs it. `mcp-overbroad-scope` (P1)
+- One credential that matches both `mcp-token-reuse` and the read/write split is one finding under `mcp-token-reuse`.
+- A whole server allowed without prompts (`mcp__<server>` in `permissions.allow`) when it exposes write or send tools → allow individual read tools (`mcp__<server>__<tool>`); new tools added upstream then still prompt. `mcp-overbroad-scope` (P1)
 
 ## Plugin manifests
 
@@ -83,6 +88,24 @@ Frontmatter reference: subagents take `name`, `description`, `tools`, `model`, `
 - Plugin hooks and MCP servers: apply [Hooks](#hooks) and [MCP config](#mcp-config).
 - `marketplace.json` source points to a mutable ref (branch) for third-party plugins → pin to a tag or commit. `CWE-494` (P1)
 - `version` absent or not bumped when components change → set or bump it. `plugin-version` (P3)
+
+## Agent capability composition
+
+Applies to each subagent, skill with `allowed-tools`, and project session (settings plus `.mcp.json`). Sort every reachable tool into legs:
+
+- **Private data:** reads secrets, private repos (the working repo counts when it is private), mail, tickets, customer data, or internal systems. A public repo is not private data.
+- **Untrusted content:** reads web pages, issues, PR comments, inbound mail, third-party files, or any tool output an outsider can write.
+- **Outbound send:** can transmit data out: HTTP fetch to arbitrary URLs, posting messages or comments, creating issues, sending mail, pushing code, writing to a shared location.
+
+One tool can fill two legs. A fetch to arbitrary URLs is both untrusted content and outbound send, because the URL itself carries data out.
+
+Checks:
+
+- All three legs reachable in one agent or session, with no human approval on the outbound leg → remove one leg (split into separate agents, drop the send tool, or restrict it to a fixed destination), or require approval for every outbound call. `lethal-trifecta` (P1)
+- A state-changing tool (write, delete, deploy, payment, permission change, push) reachable in the same session as untrusted content, without approval → require approval or move it to a session without untrusted input. `excessive-agency` (P1). When the same agent also has all three legs, report one `lethal-trifecta` finding instead.
+- Not a finding: an outbound tool fixed to one destination the user controls (for example a local file write), or every outbound call gated by a permission prompt.
+
+Sources: [The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), [Agents Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/).
 
 ## All files
 
@@ -106,6 +129,7 @@ When the target repo has `.claude/rules/skill-authoring.md`, `rule-authoring.md`
 - Claude Code docs, Subagents: <https://code.claude.com/docs/en/sub-agents>
 - Claude Code docs, Slash commands: <https://code.claude.com/docs/en/slash-commands>
 - Claude Code docs, MCP: <https://code.claude.com/docs/en/mcp>
+- MCP security best practices: <https://modelcontextprotocol.io/specification/draft/basic/security_best_practices>
 - Claude Code docs, Settings: <https://code.claude.com/docs/en/settings>
 - Claude Code docs, Plugins reference: <https://code.claude.com/docs/en/plugins-reference>
 - Claude Code docs, Security: <https://code.claude.com/docs/en/security>

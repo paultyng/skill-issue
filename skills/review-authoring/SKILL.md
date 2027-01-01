@@ -50,8 +50,11 @@ With more than ~10 in-scope files, launch one investigation subagent (`subagent_
 
 For each file:
 - Apply **every** check for its type in [reference.md](reference.md), plus the **All files** checks. The per-type checks are mandatory, not a menu.
+
 - Follow referenced scripts and paths. A hook entry that runs `./scripts/guard.sh` is reviewed together with `guard.sh`.
 - Read each cited line before raising a finding. Drop what the code shows is not a defect; mark `conf=low` what you cannot confirm statically.
+
+Across the inventory, apply [Agent capability composition](reference.md#agent-capability-composition) once per subagent, skill with `allowed-tools`, and project session. The legs come from several files together, so no single file shows the finding.
 
 Run validators when available; record each one's result under **Tool availability**:
 
