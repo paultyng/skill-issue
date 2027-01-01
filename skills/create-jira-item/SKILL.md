@@ -1,6 +1,6 @@
 ---
 name: create-jira-item
-description: Create Jira issues (stories, epics, initiatives) with custom field introspection to fill org-specific fields correctly. Use when the user asks to create a Jira ticket, story, epic, initiative, or task.
+description: Use when the user asks to create a Jira ticket, story, epic, initiative, or task, especially when org-specific custom fields must be filled.
 ---
 
 # Create Jira Item

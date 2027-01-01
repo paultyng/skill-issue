@@ -20,14 +20,8 @@ Frequently missed: a third identical attempt. It MUST NOT happen. Retrying uncha
 - Status polling where the status is expected to change: `gh run watch`, a Monitor until-loop, a deploy check.
 - A skill's own retry cap wins over this rule (e.g. `implement-plan`, `ci-debug-loop`).
 
-## Long sessions
-
-When the session re-reads files it already read, or forgets decisions already made:
-
-- Write a short brief: the goal, key file paths, decisions made.
-- Suggest `/compact`, or a fresh session started from the brief. Do not reprocess the whole history.
-
 ## See also
 
 - `escalation`: when to stop and ask.
 - `probe-not-assume`: each retry needs a new hypothesis.
+- `standing-constraints`: long sessions that re-read files or forget decisions.

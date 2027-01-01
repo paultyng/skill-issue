@@ -1,6 +1,6 @@
 ---
 name: verify-when-complete
-description: Run format, lint, build, and test verification before claiming work is complete. Detects the project toolchain (Taskfile, Makefile, or raw Go) and runs the appropriate commands. Use before committing, pushing, creating PRs, claiming a fix works, or any completion assertion.
+description: Use before committing, pushing, creating PRs, claiming a fix works, or any completion assertion, when fmt, lint, build, and test results are needed as evidence.
 ---
 
 # Verify When Complete
